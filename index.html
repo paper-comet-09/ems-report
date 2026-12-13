@@ -151,7 +151,8 @@ function buildReport(z){
   const s=S[z],d=compute(z),k=ksa();
   const rc=key=>s.roles.filter(r=>r.role===key).map(r=>r.did?`${r.code}${key==='عمليات'||key==='نائب العمليات'?' |':''} <@${r.did}>`:r.code);
   const blk=(t,a,pipe)=>t+' :\n'+(pipe?(a.length?a:['E-000']).map(c=>c.includes('|')?c:c+' |').join(a.some(c=>c.includes('<@'))?'\n':' '):(a.length?a:['E-000']).join('\n'))+'\n\n';
-  let o=`تم تحديث تقرير عمليات  ( ${RN[z]} ) رقم ( ${s.report} )  في تمام الساعه  (${k.time} )  في يوم ( ${k.day} ) التاريخ ${k.date}\n\n`;
+  const R='\u200F';
+  let o=`${R}تم تحديث تقرير عمليات  (${R} ${RN[z]} ${R}) رقم (${R} ${s.report} ${R})  في تمام الساعه  (${R}${k.time} ${R})  في يوم (${R} ${k.day} ${R}) التاريخ ${k.date}${R}\n\n`;
   o+=blk('القيادة',rc('قيادة'))+blk('اشراف عام',rc('اشراف'))+blk('مشرف ميداني',rc('مشرف'))+blk('العمليات',rc('عمليات'),1)+blk('نائب العمليات',rc('نائب العمليات'),1);
   REP_ORDER[z].filter(n=>d[n]).concat(s.sectors.map(x=>x.name).filter(n=>!REP_ORDER[z].includes(n))).forEach(n=>o+=blk(n,d[n]));
   o+=blk('دعم',rc('دعم'))+blk('الميناء',rc('ميناء'))+blk('وحدات البحث و الانقاذ',rc('بحث'))+blk('تسجيل خروج',s.out.map(e=>e.code));
@@ -159,7 +160,7 @@ function buildReport(z){
 }
 /* قراءة تقرير سابق: true نجح، false منطقة خاطئة، null غير مفهوم */
 function parseReport(z,text){
-  const s=S[z],lines=text.split(/\r?\n/).map(l=>l.trim());
+  const s=S[z],lines=text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').split(/\r?\n/).map(l=>l.trim());
   const h=lines.find(l=>l.includes('تقرير'));
   if(h&&h.includes(z==='LS'?'ساندي':'لوس')){toast('⚠️ هذا تقرير المنطقة الأخرى');return false}
   const secs=[];let cur=null;
