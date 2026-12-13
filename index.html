@@ -115,19 +115,65 @@ button:active{transform:scale(.95)}
 .dhikr div{font-size:1.02rem;line-height:1.9;min-height:3.8em;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
 .dhikr div.fade{opacity:0}
 @media(max-width:1250px){.dhikr{position:static;transform:none;width:auto;max-width:900px;margin:0 auto 14px;padding:10px 14px}.dhikr div{min-height:0;font-size:.95rem}}
-@media(max-width:560px){.panel{padding:14px}.controls button{flex:1 1 45%}.sectors{grid-template-columns:repeat(2,1fr)}header h1{font-size:1.2rem}}
+.qrow{display:flex;gap:8px;margin-bottom:12px}
+.qrow select{width:auto;min-width:150px;margin:0;border-radius:12px;padding:12px}
+.qrow .quick{margin:0;flex:1}
+@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes floaty{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 7px))}}
+header{position:relative;overflow:hidden}
+header::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite;pointer-events:none}
+.dhikr{animation:floaty 5s ease-in-out infinite}
+@media(max-width:1250px){.dhikr{animation:none}}
+.panel.enter .stats div{animation:fadeUp .45s ease backwards}
+.panel.enter .stats div:nth-child(2){animation-delay:.07s}.panel.enter .stats div:nth-child(3){animation-delay:.14s}.panel.enter .stats div:nth-child(4){animation-delay:.21s}
+.panel.enter .sec{animation:fadeUp .5s ease backwards}
+.panel.enter .sec:nth-child(2){animation-delay:.06s}.panel.enter .sec:nth-child(3){animation-delay:.12s}.panel.enter .sec:nth-child(4){animation-delay:.18s}.panel.enter .sec:nth-child(5){animation-delay:.24s}.panel.enter .sec:nth-child(6){animation-delay:.3s}
+.roles-bar button:hover{transform:translateY(-2px) scale(1.05)}
+button[data-act=distribute]:hover{animation:wiggle .5s ease}
+.pin{display:inline-block;animation:wiggle 2.6s ease-in-out infinite}
+.stats b{display:block;transition:transform .2s}.stats div:hover b{transform:scale(1.2)}
+.hbtns{position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2}
+.hbtns button{min-height:34px;padding:4px 10px;background:rgba(0,0,0,.28)}
+.rtimer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;transition:border-color .3s,box-shadow .3s}
+.rtimer small{color:var(--muted);font-weight:400}
+.rtimer input[type=text],.rtimer input[type=number]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.95rem;font-family:inherit}
+.rtimer input[type=number]{width:64px}
+.rtimer input[type=text]{width:84px;margin:0;text-align:center;direction:ltr}
+.rtimer .next{flex:1 1 100%;font-size:.95rem}
+.rtimer .next b{font-size:1.15rem}
+.rtimer .next.due{color:#fecaca;animation:pulseWarn 1s ease-in-out infinite}
+.rtimer.due{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.25)}
+.prayer{position:fixed;right:14px;top:50%;transform:translateY(-50%);width:176px;max-height:92vh;overflow:auto;padding:12px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--amber);border-radius:14px;text-align:center;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:.85rem}
+.prayer small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:6px}
+.prn{margin-bottom:8px;line-height:1.7}.prn b{color:var(--amber);font-size:1.05rem}
+.prl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.pr{display:flex;justify-content:space-between;background:var(--bg);padding:4px 8px;border-radius:8px;transition:background .3s}
+.pr.now{background:#3a2a0a;outline:1px solid var(--amber)}
+.prayer select{width:100%;margin:4px 0;padding:6px;font-size:.85rem}
+.pro{display:block;margin:4px 0;color:var(--muted);font-size:.78rem}
+.pro input[type=number]{width:52px;padding:2px 4px;margin:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.prb{display:flex;gap:6px;justify-content:center;margin-top:6px}.prb button{min-height:30px;padding:3px 8px;font-size:.78rem}
+@media(max-width:1250px){.prayer{position:static;transform:none;width:auto;max-width:900px;margin:0 auto 14px;max-height:none}.prl{flex-direction:row;flex-wrap:wrap;justify-content:center}.pr{gap:8px}}
+@media(max-width:560px){.qrow{flex-wrap:wrap}.qrow select{width:100%}.panel{padding:14px}.controls button{flex:1 1 45%}.sectors{grid-template-columns:repeat(2,1fr)}header h1{font-size:1.2rem}}
 </style>
 </head>
 <body>
-<header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p><button id="installBtn" class="primary" hidden style="margin-top:10px">⬇️ تثبيت كبرنامج على الكمبيوتر</button></header>
+<header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p><button id="installBtn" class="primary" hidden style="margin-top:10px">⬇️ تثبيت كبرنامج على الكمبيوتر</button><div class="hbtns"><button id="soundBtn" title="تشغيل/إيقاف الأصوات">🔊</button><button id="bellTest" title="تجربة الجرس">🔔</button></div></header>
 <aside class="dhikr"><small>🤍 ذِكر</small><div id="dhikrText"></div></aside>
+<aside class="prayer"><small>🕌 مواقيت الصلاة · بتوقيت السعودية</small>
+<div id="prNext" class="prn"></div><div id="prList" class="prl"></div>
+<select id="prCity"></select>
+<label class="pro"><input type="checkbox" id="prOn"> صوت عند الأذان</label>
+<label class="pro">تعديل <input type="number" id="prAdj" min="-15" max="15" value="0"> دقيقة</label>
+<div class="prb"><button id="prTest">▶ تجربة</button><button id="prStop" hidden>⏹ إيقاف</button></div></aside>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 
 <div class="modal" id="modal"><div class="mbox">
   <h3 id="mTitle" style="margin-top:0"></h3><div id="mBody"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-    <button data-act="mcancel">إلغاء</button><button class="primary" id="mOk" data-act="mok"></button>
+    <button id="mNo" data-act="mcancel">إلغاء</button><button class="primary" id="mOk" data-act="mok"></button>
   </div>
 </div></div>
 <div id="toast"></div>
@@ -157,8 +203,8 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
 
 /* ---------- نافذة إدخال عامة ---------- */
-function ask(title,fields,ok,cb){
-  $('mTitle').textContent=title;$('mOk').textContent=ok;
+function ask(title,fields,ok,cb,no){
+  $('mTitle').textContent=title;$('mOk').textContent=ok;$('mNo').textContent=no||'إلغاء';
   $('mBody').innerHTML=fields.map((f,i)=>{
     const l=`<label>${esc(f.label)}</label>`;
     if(f.type==='textarea')return l+`<textarea id="f${i}" placeholder="${esc(f.ph||'')}"></textarea>`;
@@ -187,7 +233,7 @@ function portTarget(z){const d=compute(z),sec=S[z].sectors;
   const n=ZONES[z].port.find(p=>{const x=sec.find(q=>q.name===p);return x&&d[p].length<x.max});
   return n||ZONES[z].port[0]}
 
-const MENT=['عمليات','نائب العمليات'];
+const MENT=['عمليات','نائب العمليات','مشرف','بحث'];
 const RL=r=>({'اشراف':'اشراف عام','مشرف':'مشرف ميداني'}[r]||r);
 function getDid(z,c,raw){
   const s=S[z];s.ids=s.ids||{};const k=c.toLowerCase(),t=(raw||'').trim();
@@ -209,10 +255,9 @@ function ksa(){
 }
 function buildReport(z){
   const s=S[z],d=compute(z),k=ksa();
-  const rc=key=>s.roles.filter(r=>r.role===key).map(r=>r.did?`${r.code}${key==='عمليات'||key==='نائب العمليات'?' |':''} <@${r.did}>`:r.code);
+  const rc=key=>s.roles.filter(r=>r.role===key&&(key!=='مشرف'||r.did)).map(r=>r.did?((key==='مشرف'||key==='بحث')?`<@${r.did}>`:`${r.code} | <@${r.did}>`):r.code);
   const blk=(t,a,pipe)=>t+' :\n'+(pipe?(a.length?a:['E-000']).map(c=>c.includes('|')?c:c+' |').join(a.some(c=>c.includes('<@'))?'\n':' '):(a.length?a:['E-000']).join('\n'))+'\n\n';
-  const R='\u200F';
-  let o=`${R}تم تحديث تقرير عمليات  (${R} ${RN[z]} ${R}) رقم (${R} ${s.report} ${R})  في تمام الساعه  (${R}${k.time} ${R})  في يوم (${R} ${k.day} ${R}) التاريخ ${k.date}${R}\n\n`;
+  let o=`تم تحديث تقرير عمليات  ( ${RN[z]} ) رقم ( ${s.report} )  في تمام الساعه  ( ${k.time} )  في يوم ( ${k.day} ) التاريخ ${k.date}\n\n`;
   o+=blk('القيادة',rc('قيادة'))+blk('اشراف عام',rc('اشراف'))+blk('مشرف ميداني',rc('مشرف'))+blk('العمليات',rc('عمليات'),1)+blk('نائب العمليات',rc('نائب العمليات'),1);
   REP_ORDER[z].filter(n=>d[n]).concat(s.sectors.map(x=>x.name).filter(n=>!REP_ORDER[z].includes(n))).forEach(n=>o+=blk(n,d[n]));
   o+=blk('دعم',rc('دعم'))+blk('الميناء',rc('ميناء'))+blk('وحدات البحث و الانقاذ',rc('بحث'))+blk('تسجيل خروج',s.out.map(e=>e.code));
@@ -228,7 +273,9 @@ function parseReport(z,text){
     if(!l){cur=null;return}
     const m=l.match(/^(.+?)\s*:\s*$/);
     if(m){cur={n:m[1].trim(),c:[]};secs.push(cur);return}
-    if(cur){const cs=(l.match(/[A-Za-z]-?\d{3}/g)||[]).filter(x=>!isPH(x));cs.forEach(x=>cur.c.push(x));const im=l.match(/<@!?(\d{15,21})>/);if(im&&cs.length)(cur.ids=cur.ids||{})[cs[0]]=im[1]}
+    if(cur){const cs=(l.match(/[A-Za-z]-?\d{3}/g)||[]).filter(x=>!isPH(x));const im=l.match(/<@!?(\d{15,21})>/);
+      if(im&&!cs.length){const k=Object.keys(s.ids||{}).find(c=>s.ids[c]===im[1]);cs.push(k?k.toUpperCase():'@'+im[1].slice(-4))}
+      cs.forEach(x=>cur.c.push(x));if(im&&cs.length)(cur.ids=cur.ids||{})[cs[0]]=im[1]}
   });
   if(!secs.length)return null;
   snap(z);
@@ -282,7 +329,7 @@ function addRole(z,role){
     snap(z);
     const did=getDid(z,c,v[1]);if(did===false){toast('⚠️ آيدي ديسكورد غير صحيح (أرقام فقط)');return false}
     unOut(z,c);if(role==='ميناء'){const t=portTarget(z),u0=S[z].units.find(x=>x.code.toLowerCase()===c.toLowerCase());if(u0){u0.pin=t;u0.w=false}else addU(z,c,t,false);S[z].roles.push({role,code:c,to:t})}
-    else S[z].roles.push({role,code:c,did:did||undefined});
+    else{S[z].roles.push({role,code:c,did:did||undefined});if(role==='مشرف'&&!did)toast('ℹ️ بدون آيدي لن يظهر المشرف في خانته، وسيظهر كوده في تسجيل الخروج فقط عند خروجه')}
     render();
   });
 }
@@ -317,16 +364,17 @@ function sectorMap(d){const m={};for(const k in d)d[k].forEach(c=>m[c]=k);return
 /* توزيع عشوائي مختلف عن الوضع الحالي قدر الإمكان */
 function distribute(z){
   const s=S[z];if(!s.units.length)return toast('لا توجد وحدات للتوزيع');
-  const prev=sectorMap(compute(z));snap(z);s.units.forEach(u=>u.w=false);
+  const past=[sectorMap(compute(z))].concat(s.past||[]).slice(0,3),W=[4,2,1];
+  snap(z);s.units.forEach(u=>u.w=false);
   const pinned=s.units.filter(u=>u.pin),free=s.units.filter(u=>!u.pin);
   let best=free.slice(),bs=Infinity;
-  for(let t=0;t<300&&bs>0;t++){
+  for(let k=0;k<500&&bs>0;k++){
     shuf(free);s.units=[...pinned,...free];
     const m=sectorMap(compute(z));let sc=0;
-    free.forEach(u=>{if(prev[u.code]&&prev[u.code]===m[u.code])sc++});
+    free.forEach(u=>past.forEach((q,i)=>{if(q[u.code]&&q[u.code]===m[u.code])sc+=W[i]}));
     if(sc<bs){bs=sc;best=free.slice()}
   }
-  s.units=[...pinned,...best];render();
+  s.units=[...pinned,...best];s.past=past;render();sfx('shuffle');
 }
 function placeWaiting(z){const s=S[z];if(!s.units.some(u=>u.w))return toast('لا يوجد منتظرون');snap(z);s.units.forEach(u=>u.w=false);render()}
 function signOut(z,raw){
@@ -336,7 +384,7 @@ function signOut(z,raw){
   snap(z);
   const e={code:u?u.code:rs[0].code,u:u||null,r:rs.length?rs:null,t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
   s.units=s.units.filter(x=>x!==u);s.roles=s.roles.filter(r=>!rs.includes(r));
-  s.out.push(e);render();return true;
+  s.out.push(e);render();sfx('out');return true;
 }
 function signOutPrompt(z){
   ask('تسجيل خروج',[{label:'كود الوحدة:',ph:'E-101'}],'تسجيل الخروج',v=>{
@@ -353,6 +401,7 @@ function returnIn(z,i){
   if(e.u)s.units.push({code:e.u.code,pin:e.u.pin||null,w:false});
   render();
 }
+function confirmReset(z){ask('⚠️ هل تريد تصفير هذه المنطقة؟ سيُحذف كل ما فيها.',[],'نعم',()=>{reset(z);toast('تم التصفير')},'لا')}
 function reset(z){snap(z);const s=S[z];s.roles=[];s.units=[];s.out=[];s.seconds=0;render()}
 
 /* ---------- العرض ---------- */
@@ -365,9 +414,14 @@ function render(){
   app.innerHTML=`<div class="panel ${enter?'enter':''}">
   <div class="ph"><div class="pt">${cfg.title}</div><div class="meta">
     ${broke?`<span class="badge warn">⚠️ تم كسر الحد (${s.units.length}/${cfg.breakAt})</span>`:`<span class="badge">الوحدات: ${s.units.length}/${cfg.breakAt}</span>`}
+    <span class="badge">⏭️ التالي: ${nextArea(z)||'—'}</span>
     <span class="badge">رقم التقرير: <input type="number" min="1" id="rep" value="${s.report}" style="width:70px;padding:2px 6px;margin:0;display:inline-block;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px"> <button style="padding:1px 6px" data-act="inc">+</button></span></div></div>
   <div class="stats"><div><b>${s.units.length}</b><span>وحدات</span></div><div><b>${s.sectors.reduce((n,x)=>n+Math.max(0,x.max-(d[x.name]||[]).length),0)}</b><span>أماكن شاغرة</span></div><div><b>${s.roles.length}</b><span>مناصب</span></div><div><b>${s.out.length}</b><span>خرجوا</span></div></div>
-  <input type="text" id="quick" class="quick" placeholder="⚡ إضافة سريعة: اكتب كود الوحدة (أو عدة أكواد بمسافة) ثم Enter" autocomplete="off">
+  <div class="rtimer" id="rtimer"><b>🕒 وقت آخر تقرير <small>(بتوقيت السعودية)</small></b>
+    <input type="text" id="lastT" inputmode="numeric" maxlength="5" placeholder="19:30" value="${s.last||''}"><button data-act="nowT">الآن</button>
+    <label>كل <input type="number" id="everyT" min="1" max="240" value="${s.every||30}"> دقيقة</label>
+    <div class="next" id="nextBox"></div></div>
+  <div class="qrow"><select id="qmode">${qOpts(z,s)}</select><input type="text" id="quick" class="quick" placeholder="${qMode==='OUT'?'🚪 تسجيل خروج سريع: اكتب كود الوحدة (أو عدة أكواد) ثم Enter':'⚡ إضافة سريعة: اكتب كود الوحدة (أو عدة أكواد بمسافة) ثم Enter'}" autocomplete="off"></div>
   <div class="controls">
     <button class="primary" data-act="import">📥 لصق التقرير السابق</button>
     <button class="add" data-act="addunit">➕ إضافة وحدة</button>
@@ -389,7 +443,7 @@ function render(){
   </div>
   <div class="say"><b>بعد إصدار التقرير يتم التحديث بالموجه على النحو التالي :</b><p>من نائب العمليات الى عموم الوحدات تم تحديث تقرير العمليات ويرجى من الجميع تغيير المسمى الميداني والتأكد من عدة الإسعافات الأولية بالإضافة الى الأكل والشرب خلال مدة أقصاها 5 دقائق</p></div>
   <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ التقرير</button></div>`;
-  save();
+  save();tickTimer();
 }
 const tm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 
@@ -399,7 +453,7 @@ function copyReport(){
   
   
   
-  const ok=()=>toast('✅ تم نسخ التقرير بنجاح');
+  const ok=()=>{toast('✅ تم نسخ التقرير بنجاح');sfx('ok');markReport(z)};
   const fb=()=>{const t=document.createElement('textarea');t.value=o;document.body.appendChild(t);t.select();
     try{document.execCommand('copy')?ok():toast('تعذر النسخ')}catch(e){toast('تعذر النسخ')}t.remove()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(o).then(ok,fb);else fb();
@@ -427,11 +481,12 @@ document.addEventListener('click',e=>{
     case 'rmout':snap(z);S[z].out.splice(+b.dataset.i,1);render();break;
     case 'undo':undo(z);break;
     case 'addsector':addSector(z);break;
-    case 'reset':reset(z);break;
+    case 'reset':confirmReset(z);break;
     case 'role':addRole(z,b.dataset.r);break;
     case 'rmrole':removeRole(z,+b.dataset.i);break;
     case 'rmunit':removeUnit(z,b.dataset.c);break;
     case 'copy':copyReport();break;
+    case 'nowT':markReport(z);break;
     case 'move':moveUnit(z,b.dataset.c);break;
   }
 });
@@ -444,19 +499,138 @@ document.addEventListener('dragstart',e=>{const u=e.target.closest&&e.target.clo
 document.addEventListener('dragend',()=>document.querySelectorAll('.drag,.dropover').forEach(x=>x.classList.remove('drag','dropover')));
 document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.sec[data-sec]');if(s){e.preventDefault();document.querySelectorAll('.dropover').forEach(x=>{if(x!==s)x.classList.remove('dropover')});s.classList.add('dropover')}});
 document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.sec[data-sec]');if(!s||!active)return;e.preventDefault();const c=e.dataTransfer.getData('text/plain');if(c)setPin(active,c,s.dataset.sec,true)});
+/* ===== الأصوات والمؤقت ===== */
+let soundOn=true;try{soundOn=localStorage.getItem('ems_snd')!=='0'}catch(e){}
+let actx=null;const ORIG_TITLE=document.title;
+function ac(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,d,t0,vol,type){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(t0||0);o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function chime(){[0,.45,.9,1.5,1.95,2.4].forEach((t,i)=>tone([880,1175,1480][i%3],1.1,t,.22,'triangle'))}
+function playBell(){let done=false;const fb=()=>{if(!done){done=true;chime()}};try{const a=new Audio('bell.mp3');a.onerror=fb;const p=a.play();if(p&&p.catch)p.catch(fb)}catch(e){fb()}}
+function sfx(k){if(!soundOn)return;
+  if(k==='tick')tone(660,.08,0,.08);
+  else if(k==='ok'){tone(660,.12,0,.12);tone(880,.18,.12,.12)}
+  else if(k==='shuffle')[500,600,720,860].forEach((f,i)=>tone(f,.07,i*.06,.08));
+  else if(k==='out')tone(330,.16,0,.1)}
+function paintSnd(){$('soundBtn').textContent=soundOn?'🔊':'🔇'}
+paintSnd();
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('ems_snd',soundOn?'1':'0')}catch(e){}paintSnd();sfx('tick')});
+$('bellTest').addEventListener('click',()=>{playBell();toast('🔔 تجربة الجرس')});
+document.addEventListener('pointerdown',()=>{ac()},{once:true});
+
+function nextArea(z){
+  const s=S[z];s.units.push({code:'__n',pin:null,w:false});
+  const d=compute(z);s.units.pop();
+  for(const k in d)if(d[k].includes('__n'))return k;return null;
+}
+function riyadhNow(){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p}
+function hm24(ts){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);return p.hour+':'+p.minute}
+function normHM(v){v=(v||'').trim();if(!v)return '';const d=v.replace(/\D/g,'');if(d.length<3||d.length>4)return null;const h=+d.slice(0,-2),m=+d.slice(-2);if(h>23||m>59)return null;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function lastTs(hhmm){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(hhmm||'');if(!m)return null;
+  const p=riyadhNow();let t=Date.UTC(+p.year,+p.month-1,+p.day,+m[1]-3,+m[2]);
+  if(t-Date.now()>6*3600e3)t-=864e5;
+  return t;
+}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function markReport(z){const p=riyadhNow();S[z].last=p.hour+':'+p.minute;S[z].rungFor=0;try{document.title=ORIG_TITLE}catch(e){}save();if(z===active)render()}
+function ringBell(z){toast('🔔 حان وقت التقرير القادم — '+RN[z]);if(soundOn)playBell();try{document.title='🔔 حان وقت التقرير!'}catch(e){}}
+function tickTimer(){
+  ['LS','SB'].forEach(z=>{
+    const s=S[z],lt=lastTs(s.last),box=z===active?$('nextBox'):null,card=z===active?$('rtimer'):null;
+    if(lt==null){if(box){box.textContent='⏳ اكتب وقت آخر تقرير لتظهر مدة التقرير القادم';box.classList.remove('due');card.classList.remove('due')}return}
+    const due=lt+(s.every||30)*60000,left=due-Date.now();
+    if(box){
+      if(left>0){box.innerHTML=`⏭️ التقرير القادم الساعة <b>${hm24(due)}</b> — بعد <b>${mmss(left)}</b>`;box.classList.remove('due');card.classList.remove('due')}
+      else{box.innerHTML=`🔔 حان وقت التقرير القادم! <small>(كان الموعد ${hm24(due)})</small>`;box.classList.add('due');card.classList.add('due')}
+    }
+    if(left<=0&&s.rungFor!==due){
+      s.rungFor=due;save();
+      if(left>-300000)ringBell(z);
+    }
+  });
+}
+document.addEventListener('change',e=>{
+  if(!active)return;const s=S[active];
+  if(e.target.id==='lastT'){const n=normHM(e.target.value);if(n===null){toast('⚠️ اكتب الوقت بنظام 24 ساعة، مثل 19:30');e.target.value=s.last||'';return}s.last=n;e.target.value=n;s.rungFor=0;try{document.title=ORIG_TITLE}catch(x){}save();tickTimer()}
+  if(e.target.id==='everyT'){s.every=Math.min(240,Math.max(1,parseInt(e.target.value,10)||30));s.rungFor=0;save();tickTimer()}
+});
+/* ===== مواقيت الصلاة (بتوقيت السعودية) ===== */
+const CITIES={'الرياض':[24.7136,46.6753],'مكة المكرمة':[21.3891,39.8579],'المدينة المنورة':[24.5247,39.5692],'جدة':[21.4858,39.1925],'الدمام':[26.4207,50.0888],'الطائف':[21.2703,40.4158],'أبها':[18.2164,42.5053],'تبوك':[28.3838,36.5550],'بريدة':[26.3260,43.9750],'حائل':[27.5114,41.7208],'جازان':[16.8892,42.5611],'نجران':[17.4917,44.1322]};
+const PNAMES=['الفجر','الظهر','العصر','المغرب','العشاء'];
+let PR={city:'الرياض',on:true,adj:0};try{Object.assign(PR,JSON.parse(localStorage.getItem('ems_pray')||'{}'))}catch(e){}
+if(!CITIES[PR.city])PR.city='الرياض';
+const savePR=()=>{try{localStorage.setItem('ems_pray',JSON.stringify(PR))}catch(e){}};
+const _r=Math.PI/180,dsin=d=>Math.sin(d*_r),dcos=d=>Math.cos(d*_r),dtan=d=>Math.tan(d*_r),arcsin=x=>Math.asin(x)/_r,arccos=x=>Math.acos(x)/_r,arccot=x=>Math.atan(1/x)/_r,arctan2=(y,x)=>Math.atan2(y,x)/_r;
+const fixA=a=>a-360*Math.floor(a/360),fixH=a=>a-24*Math.floor(a/24);
+function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunPos(jd){const D=jd-2451544.5,g=fixA(357.529+.98560028*D),q=fixA(280.459+.98564736*D),L=fixA(q+1.915*dsin(g)+.02*dsin(2*g)),e=23.439-3.6e-7*D,RA=arctan2(dcos(e)*dsin(L),dcos(L))/15;return{decl:arcsin(dsin(e)*dsin(L)),eqt:q/15-fixH(RA)}}
+function isRamadan(){try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:'Asia/Riyadh'}).format(new Date())==='9'}catch(e){return false}}
+/* طريقة أم القرى: الفجر 18.5° والعشاء بعد المغرب 90 دقيقة (120 في رمضان) */
+function prayerHours(y,m,d,lat,lng,ram){
+  const jd=julian(y,m,d)-lng/360,midDay=t=>fixH(12-sunPos(jd+t).eqt);
+  const at=(ang,t,ccw)=>{const dec=sunPos(jd+t).decl,x=(-dsin(ang)-dsin(dec)*dsin(lat))/(dcos(dec)*dcos(lat)),h=arccos(Math.max(-1,Math.min(1,x)))/15;return midDay(t)+(ccw?-h:h)};
+  const dec=sunPos(jd+13/24).decl,sunset=at(.833,18/24);
+  return [at(18.5,5/24,true),midDay(12/24),at(-arccot(1+dtan(Math.abs(lat-dec))),13/24),sunset,sunset+(ram?120:90)/60].map(h=>h+3-lng/15);
+}
+function pMins(p){const c=CITIES[PR.city];return prayerHours(+p.year,+p.month,+p.day,c[0],c[1],isRamadan()).map(h=>Math.round(h*60)+(+PR.adj||0))}
+const f24=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+let prAudio=null,prKey='',prHtml='';
+function stopPrayer(){if(prAudio){try{prAudio.pause()}catch(e){}prAudio=null}$('prStop').hidden=true}
+function playPrayer(){
+  stopPrayer();let done=false;
+  const fb=()=>{if(!done){done=true;chime();$('prStop').hidden=true}};
+  try{const a=new Audio('prayer.mp3');prAudio=a;a.onerror=fb;a.onended=()=>{$('prStop').hidden=true;prAudio=null};const pr=a.play();$('prStop').hidden=false;if(pr&&pr.catch)pr.catch(fb)}catch(e){fb()}
+}
+function tickPrayer(){
+  const p=riyadhNow(),mins=pMins(p),base=Date.UTC(+p.year,+p.month-1,+p.day)-3*3600e3,now=Date.now();
+  const due=mins.map(m=>base+m*60000);let ni=due.findIndex(x=>x>now);
+  const next=ni<0?due[0]+864e5:due[ni];if(ni<0)ni=0;
+  const html=PNAMES.map((n,i)=>`<div class="pr${i===ni?' now':''}"><span>${n}</span><b>${f24(mins[i])}</b></div>`).join('');
+  if(html!==prHtml){prHtml=html;$('prList').innerHTML=html}
+  $('prNext').innerHTML=`القادمة: <b>${PNAMES[ni]}</b><br>بعد <b>${hms(next-now)}</b>`;
+  due.forEach((x,i)=>{const k=p.year+p.month+p.day+i;if(now>=x&&now-x<60000&&k!==prKey){prKey=k;toast('🕌 حان وقت صلاة '+PNAMES[i]);if(PR.on&&soundOn)playPrayer()}});
+}
+function initPrayer(){
+  $('prCity').innerHTML=Object.keys(CITIES).map(c=>`<option ${c===PR.city?'selected':''}>${c}</option>`).join('');
+  $('prOn').checked=PR.on;$('prAdj').value=PR.adj;
+  $('prCity').addEventListener('change',e=>{PR.city=e.target.value;savePR();prHtml='';tickPrayer()});
+  $('prOn').addEventListener('change',e=>{PR.on=e.target.checked;savePR()});
+  $('prAdj').addEventListener('change',e=>{PR.adj=Math.max(-15,Math.min(15,parseInt(e.target.value,10)||0));e.target.value=PR.adj;savePR();prHtml='';tickPrayer()});
+  $('prTest').addEventListener('click',playPrayer);$('prStop').addEventListener('click',stopPrayer);
+  tickPrayer();
+}
+initPrayer();
 /* إضافة سريعة */
+let qMode='AUTO';
+function qOpts(z,s){
+  if(qMode!=='AUTO'&&qMode!=='OUT'&&!s.sectors.some(x=>x.name===qMode))qMode='AUTO';
+  return [['AUTO','⚡ حسب الأولوية']].concat(s.sectors.map(x=>[x.name,'📍 '+x.name]),[['OUT','🚪 تسجيل خروج']])
+    .map(o=>`<option value="${esc(o[0])}" ${qMode===o[0]?'selected':''}>${esc(o[1])}</option>`).join('');
+}
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.target.id!=='quick'||!active)return;
-  const z=active,add=[],dup=[];
-  e.target.value.split(/[\s,،]+/).filter(Boolean).map(x=>fmt(z,x)).forEach(c=>{(exists(z,c)||add.some(a=>a.toLowerCase()===c.toLowerCase()))?dup.push(c):add.push(c)});
-  if(add.length){snap(z);add.forEach(c=>addU(z,c,null,false));render();const q=$('quick');if(q)q.focus()}
+  const z=active,codes=e.target.value.split(/[\s,،]+/).filter(Boolean).map(x=>fmt(z,x));
+  if(!codes.length)return;
+  const back=()=>{const q=$('quick');if(q)q.focus()};
+  if(qMode==='OUT'){
+    const tm2=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    codes.forEach(c=>{
+      if(signOut(z,c))return;
+      if(!S[z].out.some(o=>o.code.toLowerCase()===c.toLowerCase())){snap(z);S[z].out.push({code:c,u:{code:c,pin:null},r:null,t:tm2});render()}
+    });
+    toast('🚪 تم تسجيل خروج: '+codes.join(' ، '));back();return;
+  }
+  const add=[],dup=[];
+  codes.forEach(c=>{(exists(z,c)||add.some(a=>a.toLowerCase()===c.toLowerCase()))?dup.push(c):add.push(c)});
+  if(add.length){snap(z);add.forEach(c=>addU(z,c,qMode==='AUTO'?null:qMode,false));render();sfx('tick');back()}
   if(dup.length)toast('⚠️ مكرر: '+dup.join(' ، '));
 });
+document.addEventListener('change',e=>{if(e.target.id==='qmode'){qMode=e.target.value;render();const q=$('quick');if(q)q.focus()}});
 document.addEventListener('change',e=>{
   if(e.target.id==='rep'&&active){const n=parseInt(e.target.value,10);S[active].report=n>0?n:1;render()}
 });
-setInterval(()=>{['LS','SB'].forEach(z=>S[z].seconds++);
-  if(active){const t=$('timer');if(t)t.textContent=tm(S[active].seconds)}},1000);
+setInterval(()=>{['LS','SB'].forEach(z=>S[z].seconds++);tickTimer();tickPrayer()},1000);
 
 /* أذكار تتغير كل 10 ثوانٍ */
 const ADHKAR=shuf([
