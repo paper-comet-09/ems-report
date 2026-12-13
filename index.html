@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMS System - Professional Filtering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 1.25rem; font-weight: bold; }
+    .meta { display: flex; gap: 10px; align-items: center; }
+    .badge {
+      background: var(--card-2);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: 0.15s;
+    }
+    button:hover { background: #334155; }
+    button.primary { background: var(--blue); border-color: var(--blue); }
+    button.primary:hover { background: #2563eb; }
+    button.add-unit { background: #0d9488; border-color: #0d9488; font-weight: bold; }
+    button.add-unit:hover { background: #0f766e; }
+    button.danger { background: var(--accent); border-color: var(--accent); }
+    button.danger:hover { background: var(--accent-hover); }
+    button.success { background: var(--green); border-color: var(--green); color: #052e16; font-weight: bold; }
+    .roles-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .roles-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .role-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .role-chip span { color: var(--amber); font-weight: bold; }
+    .role-chip button { padding: 0 5px; font-size: 0.75rem; background: transparent; border: none; color: #f87171; }
+    .sectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .sector-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .sector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .cap-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .unit-item {
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .unit-item button { padding: 0 4px; border: none; background: transparent; color: #ef4444; }
+    .notice {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .footer-actions {
+      margin-top: 22px;
+      text-align: center;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: 92%;
+      max-width: 480px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 0.95rem;
+    }
+    textarea {
+      height: 160px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>EMS System - Professional Filtering</h1>
+  <p>نظام فرز وتوزيع الوحدات الميدانية
