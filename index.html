@@ -314,7 +314,7 @@ function render(){
   • كل ضغطة على 🎲 توزيع تعطي توزيعاً عشوائياً مختلفاً عن السابق؛ وعند تسجيل خروج وحدة تتقدم البقية تلقائياً لملء مكانها حسب الترتيب.<br>
   • يُكسر الحد الأقصى للقطاعات تلقائياً عند وصول الوحدات إلى <strong>${cfg.breakAt}</strong>؛ الفائض يُوزَّع دورياً بدءاً من الأعلى أولوية.</div>
   </div>
-  <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ تقرير ${z}</button><div style="margin-top:14px;font-size:.75rem;color:var(--muted);opacity:.55">صنع بواسطة مهدي بن حلمي</div></div>`;
+  <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ تقرير ${z}</button></div>`;
   save();
 }
 const tm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
