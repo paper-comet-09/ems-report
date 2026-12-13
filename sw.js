@@ -1,4 +1,4 @@
-const V = 'ems-v1';
+const V = 'ems-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (new URL(e.request.url).origin === location.origin) {
+        if (res.status === 200 && new URL(e.request.url).origin === location.origin) {
           const copy = res.clone();
           caches.open(V).then(c => c.put(e.request, copy));
         }
