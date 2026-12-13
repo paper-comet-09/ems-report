@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EMS System - Professional Filtering</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       --bg: #0f172a;
@@ -69,7 +70,7 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    button {
+    button, .menu-btn {
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -79,7 +80,7 @@
       font-size: 0.86rem;
       transition: 0.15s;
     }
-    button:hover { background: #334155; }
+    button:hover, .menu-btn:hover { background: #334155; }
     button.primary { background: var(--blue); border-color: var(--blue); }
     button.primary:hover { background: #2563eb; }
     button.add-unit { background: #0d9488; border-color: #0d9488; font-weight: bold; }
@@ -87,6 +88,42 @@
     button.danger { background: var(--accent); border-color: var(--accent); }
     button.danger:hover { background: var(--accent-hover); }
     button.success { background: var(--green); border-color: var(--green); color: #052e16; font-weight: bold; }
+
+    /* قائمة منسدلة للأدوات والقوائم */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 110%;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-width: 195px;
+      padding: 6px;
+      z-index: 30;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .dropdown.open .dropdown-menu {
+      display: block;
+    }
+    .dropdown-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: block;
+      font-size: 0.85rem;
+    }
+    .dropdown-item:hover {
+      background: var(--card-2);
+    }
+
     .roles-bar {
       display: flex;
       flex-wrap: wrap;
@@ -200,4 +237,489 @@
 
 <header>
   <h1>EMS System - Professional Filtering</h1>
-  <p>نظام فرز وتوزيع الوحدات الميدانية
+  <p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p>
+</header>
+
+<div class="grid">
+  <!-- قسم لوس سانتوس LS -->
+  <div class="panel" id="panel-LS">
+    <div class="panel-header">
+      <div class="panel-title">لوس سانتوس (LS)</div>
+      <div class="meta">
+        <span class="badge">تقرير LS رقم: <strong id="rep-LS">1</strong> <button onclick="incReport('LS')" style="padding:1px 6px">+</button></span>
+        <span class="badge" id="timer-LS">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" onclick="openImport('LS')">📥 استيراد الوحدات إلى LS</button>
+      <button class="add-unit" onclick="openSingleAdd('LS')">➕ إضافة وحدة</button>
+
+      <!-- قائمة منسدلة للقوائم والأدوات -->
+      <div class="dropdown" id="dd-LS">
+        <button class="menu-btn" onclick="toggleDropdown('LS', event)">☰ القوائم ▾</button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" onclick="shuffleUnits('LS'); closeAllDropdowns()">🔄 عشوائي الميدان</button>
+          <button class="dropdown-item" id="digits-LS" onclick="toggleDigits('LS')">3 أرقام: مفعل</button>
+          <button class="dropdown-item" onclick="undo('LS'); closeAllDropdowns()">↩️ تراجع</button>
+          <button class="dropdown-item" onclick="addCustomSector('LS'); closeAllDropdowns()">➕ إضافة قطاع مخصص</button>
+          <button class="dropdown-item" style="color:#f87171" onclick="resetZone('LS'); closeAllDropdowns()">⚠️ تصفير LS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-bar">
+      <button onclick="addRole('LS','قيادة')">➕ قيادة</button>
+      <button onclick="addRole('LS','اشراف')">➕ اشراف</button>
+      <button onclick="addRole('LS','مشرف')">➕ مشرف</button>
+      <button onclick="addRole('LS','بحث')">➕ بحث</button>
+      <button onclick="addRole('LS','ميناء')">➕ ميناء</button>
+      <button onclick="addRole('LS','دعم')">➕ دعم</button>
+    </div>
+
+    <div class="roles-list" id="roles-LS"></div>
+    <div class="sectors" id="sectors-LS"></div>
+    <div class="notice">
+      • الأولوية بالترتيب: <strong>لام 2 (3) ← لام 4 (3) ← لام 1 (3) ← لام 3 (2) ← فرسان (1) ← لام 5 (1)</strong>.<br>
+      • يتم كسر الحد الأقصى تلقائياً عند وصول الوحدات إلى <strong>14</strong> | أولوية الميناء: <strong>لام 3</strong> ثم <strong>لام 4</strong>.
+    </div>
+  </div>
+
+  <!-- قسم ساندي وبوليتو SB -->
+  <div class="panel" id="panel-SB">
+    <div class="panel-header">
+      <div class="panel-title">ساندي وبوليتو (SB)</div>
+      <div class="meta">
+        <span class="badge">تقرير SB رقم: <strong id="rep-SB">1</strong> <button onclick="incReport('SB')" style="padding:1px 6px">+</button></span>
+        <span class="badge" id="timer-SB">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" onclick="openImport('SB')">📥 استيراد الوحدات إلى SB</button>
+      <button class="add-unit" onclick="openSingleAdd('SB')">➕ إضافة وحدة</button>
+
+      <!-- قائمة منسدلة للقوائم والأدوات -->
+      <div class="dropdown" id="dd-SB">
+        <button class="menu-btn" onclick="toggleDropdown('SB', event)">☰ القوائم ▾</button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" onclick="shuffleUnits('SB'); closeAllDropdowns()">🔄 عشوائي الميدان</button>
+          <button class="dropdown-item" id="digits-SB" onclick="toggleDigits('SB')">3 أرقام: مفعل</button>
+          <button class="dropdown-item" onclick="undo('SB'); closeAllDropdowns()">↩️ تراجع</button>
+          <button class="dropdown-item" onclick="addCustomSector('SB'); closeAllDropdowns()">➕ إضافة قطاع مخصص</button>
+          <button class="dropdown-item" style="color:#f87171" onclick="resetZone('SB'); closeAllDropdowns()">⚠️ تصفير SB</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-bar">
+      <button onclick="addRole('SB','قيادة')">➕ قيادة</button>
+      <button onclick="addRole('SB','اشراف')">➕ اشراف</button>
+      <button onclick="addRole('SB','مشرف')">➕ مشرف</button>
+      <button onclick="addRole('SB','بحث')">➕ بحث</button>
+      <button onclick="addRole('SB','ميناء')">➕ ميناء</button>
+      <button onclick="addRole('SB','دعم')">➕ دعم</button>
+    </div>
+
+    <div class="roles-list" id="roles-SB"></div>
+    <div class="sectors" id="sectors-SB"></div>
+    <div class="notice">
+      • الأولوية بالترتيب: <strong>سين 1 (4) ← باء 1 (3) ← سين (4) ← جيم 1 (3) ← باء (4) ← جيم 2 (3)</strong>.<br>
+      • يتم كسر الحد الأقصى تلقائياً عند وصول الوحدات إلى <strong>21</strong> | أولوية ميناء حرس الحدود: <strong>سين</strong>.
+    </div>
+  </div>
+</div>
+
+<div class="footer-actions">
+  <button class="success" style="padding: 12px 28px; font-size: 1rem;" onclick="copyReport()">📋 نسخ التقرير</button>
+</div>
+
+<!-- نافذة استيراد الوحدات بالجملة -->
+<div class="modal" id="importModal">
+  <div class="modal-box">
+    <h3 id="modalTitle" style="margin-top:0">استيراد الوحدات</h3>
+    <p style="color:var(--muted); font-size:0.85rem; margin:0">الصق قائمة الوحدات (كل وحدة في سطر، وسيتم توزيعها تلقائياً حسب الأولوية ومنع التكرار):</p>
+    <textarea id="importText" placeholder="مثال:&#10;E-101&#10;E-205&#10;E-312"></textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button onclick="closeImport()">إلغاء</button>
+      <button class="primary" onclick="processImport()">توزيع حسب الأولوية</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إضافة وحدة واحدة يدوياً -->
+<div class="modal" id="singleAddModal">
+  <div class="modal-box">
+    <h3 id="singleAddTitle" style="margin-top:0">إضافة وحدة إضافية</h3>
+    <label style="font-size:0.85rem; color:var(--muted);">كود الوحدة:</label>
+    <input type="text" id="singleUnitInput" placeholder="مثال: E-877" onkeydown="if(event.key==='Enter') processSingleAdd()" />
+    <label style="font-size:0.85rem; color:var(--muted);">طريقة التوزيع:</label>
+    <select id="singleSectorSelect"></select>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+      <button onclick="closeSingleAdd()">إلغاء</button>
+      <button class="add-unit" onclick="processSingleAdd()">إضافة الوحدة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRIORITIES = {
+    LS: {
+      breakLimitAt: 14,
+      portPriority: ['لام 3', 'لام 4'],
+      sectors: [
+        { name: 'لام 2', max: 3 },
+        { name: 'لام 4', max: 3 },
+        { name: 'لام 1', max: 3 },
+        { name: 'لام 3', max: 2 },
+        { name: 'فرسان', max: 1 },
+        { name: 'لام 5', max: 1 }
+      ]
+    },
+    SB: {
+      breakLimitAt: 21,
+      portPriority: ['سين'],
+      sectors: [
+        { name: 'سين 1', max: 4 },
+        { name: 'باء 1', max: 3 },
+        { name: 'سين',   max: 4 },
+        { name: 'جيم 1', max: 3 },
+        { name: 'باء',   max: 4 },
+        { name: 'جيم 2', max: 3 }
+      ]
+    }
+  };
+
+  const state = {
+    LS: { report: 1, threeDigits: true, roles: [], units: [], distribution: {}, history: [], seconds: 0 },
+    SB: { report: 1, threeDigits: true, roles: [], units: [], distribution: {}, history: [], seconds: 0 }
+  };
+
+  let currentImportZone = 'LS';
+  let currentSingleZone = 'LS';
+
+  function toggleDropdown(zone, event) {
+    event.stopPropagation();
+    const el = document.getElementById(`dd-${zone}`);
+    const isOpen = el.classList.contains('open');
+    closeAllDropdowns();
+    if (!isOpen) el.classList.add('open');
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+  }
+
+  document.addEventListener('click', closeAllDropdowns);
+
+  function initZone(zone) {
+    state[zone].distribution = {};
+    PRIORITIES[zone].sectors.forEach(s => {
+      state[zone].distribution[s.name] = [];
+    });
+  }
+
+  function saveHistory(zone) {
+    state[zone].history.push(JSON.stringify({
+      roles: state[zone].roles,
+      units: state[zone].units,
+      distribution: state[zone].distribution,
+      sectors: PRIORITIES[zone].sectors
+    }));
+    if (state[zone].history.length > 20) state[zone].history.shift();
+  }
+
+  function undo(zone) {
+    if (!state[zone].history.length) return;
+    const prev = JSON.parse(state[zone].history.pop());
+    state[zone].roles = prev.roles;
+    state[zone].units = prev.units;
+    state[zone].distribution = prev.distribution;
+    if (prev.sectors) PRIORITIES[zone].sectors = prev.sectors;
+    render(zone);
+  }
+
+  function addCustomSector(zone) {
+    const name = prompt(`أدخل اسم القطاع الجديد في ${zone}:`);
+    if (!name || !name.trim()) return;
+    const maxStr = prompt(`أدخل الحد الأقصى للوحدات في (${name.trim()}):`, '2');
+    const max = Math.max(1, parseInt(maxStr, 10) || 2);
+    saveHistory(zone);
+    const cleanName = name.trim();
+    PRIORITIES[zone].sectors.push({ name: cleanName, max });
+    if (!state[zone].distribution[cleanName]) state[zone].distribution[cleanName] = [];
+    render(zone);
+  }
+
+  function distributeByPriority(zone, unitsList) {
+    initZone(zone);
+    const config = PRIORITIES[zone];
+    let queue = [...unitsList];
+
+    for (const sector of config.sectors) {
+      while (queue.length > 0 && state[zone].distribution[sector.name].length < sector.max) {
+        state[zone].distribution[sector.name].push(queue.shift());
+      }
+    }
+
+    let idx = 0;
+    while (queue.length > 0) {
+      const sectorName = config.sectors[idx % config.sectors.length].name;
+      state[zone].distribution[sectorName].push(queue.shift());
+      idx++;
+    }
+  }
+
+  function formatUnitCode(zone, rawCode) {
+    const trimmed = rawCode.trim();
+    if (!state[zone].threeDigits) return trimmed;
+    const match = trimmed.match(/([A-Za-z]-?\d{3}|\d{3})/);
+    return match ? match[0] : trimmed;
+  }
+
+  function isDuplicateUnit(zone, code) {
+    const normalized = code.trim().toLowerCase();
+    return state[zone].units.some(u => u.trim().toLowerCase() === normalized);
+  }
+
+  function openImport(zone) {
+    currentImportZone = zone;
+    document.getElementById('modalTitle').textContent = `استيراد الوحدات إلى ${zone}`;
+    document.getElementById('importText').value = '';
+    document.getElementById('importModal').classList.add('open');
+  }
+
+  function closeImport() {
+    document.getElementById('importModal').classList.remove('open');
+  }
+
+  function processImport() {
+    const raw = document.getElementById('importText').value;
+    const lines = raw.split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean)
+      .map(l => formatUnitCode(currentImportZone, l));
+
+    if (!lines.length) return closeImport();
+
+    const uniqueNewUnits = [];
+    const duplicates = [];
+
+    lines.forEach(code => {
+      if (
+        isDuplicateUnit(currentImportZone, code) ||
+        uniqueNewUnits.some(u => u.toLowerCase() === code.toLowerCase())
+      ) {
+        duplicates.push(code);
+      } else {
+        uniqueNewUnits.push(code);
+      }
+    });
+
+    if (duplicates.length) {
+      alert(`⚠️ تم تجاهل الوحدات المكررة لأنها موجودة مسبقاً: ${duplicates.join(' ، ')}`);
+    }
+
+    if (uniqueNewUnits.length) {
+      saveHistory(currentImportZone);
+      state[currentImportZone].units = [...state[currentImportZone].units, ...uniqueNewUnits];
+      distributeByPriority(currentImportZone, state[currentImportZone].units);
+      render(currentImportZone);
+    }
+
+    closeImport();
+  }
+
+  function openSingleAdd(zone) {
+    currentSingleZone = zone;
+    document.getElementById('singleAddTitle').textContent = `إضافة وحدة إضافية إلى ${zone}`;
+    const input = document.getElementById('singleUnitInput');
+    input.value = '';
+
+    const select = document.getElementById('singleSectorSelect');
+    const options = [`<option value="AUTO">توزيع تلقائي حسب الأولوية (الأعلى أولوية)</option>`];
+    PRIORITIES[zone].sectors.forEach(sec => {
+      const count = (state[zone].distribution[sec.name] || []).length;
+      options.push(`<option value="${sec.name}">تعيين مباشر في: ${sec.name} (${count}/${sec.max})</option>`);
+    });
+    select.innerHTML = options.join('');
+
+    document.getElementById('singleAddModal').classList.add('open');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeSingleAdd() {
+    document.getElementById('singleAddModal').classList.remove('open');
+  }
+
+  function processSingleAdd() {
+    const raw = document.getElementById('singleUnitInput').value;
+    if (!raw || !raw.trim()) return;
+
+    const code = formatUnitCode(currentSingleZone, raw);
+
+    if (isDuplicateUnit(currentSingleZone, code)) {
+      alert(`⚠️ الوحدة (${code}) مضافة بالفعل في ${currentSingleZone} ولا يمكن تكرارها.`);
+      return;
+    }
+
+    const targetSector = document.getElementById('singleSectorSelect').value;
+
+    saveHistory(currentSingleZone);
+    state[currentSingleZone].units.push(code);
+
+    if (targetSector === 'AUTO') {
+      const config = PRIORITIES[currentSingleZone];
+      let placed = false;
+      for (const sector of config.sectors) {
+        if (state[currentSingleZone].distribution[sector.name].length < sector.max) {
+          state[currentSingleZone].distribution[sector.name].push(code);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        let bestSector = config.sectors[0].name;
+        let minRatio = Infinity;
+        for (const sector of config.sectors) {
+          const ratio = state[currentSingleZone].distribution[sector.name].length / sector.max;
+          if (ratio < minRatio) {
+            minRatio = ratio;
+            bestSector = sector.name;
+          }
+        }
+        state[currentSingleZone].distribution[bestSector].push(code);
+      }
+    } else {
+      state[currentSingleZone].distribution[targetSector].push(code);
+    }
+
+    closeSingleAdd();
+    render(currentSingleZone);
+  }
+
+  function shuffleUnits(zone) {
+    if (!state[zone].units.length) return;
+    saveHistory(zone);
+    const arr = [...state[zone].units];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    state[zone].units = arr;
+    distributeByPriority(zone, arr);
+    render(zone);
+  }
+
+  function addRole(zone, roleName) {
+    const unitCode = prompt(`أدخل كود الوحدة لـ (${roleName}):`);
+    if (!unitCode || !unitCode.trim()) return;
+    const cleanCode = unitCode.trim();
+    if (state[zone].roles.some(r => r.code.toLowerCase() === cleanCode.toLowerCase())) {
+      alert(`⚠️ الكود (${cleanCode}) مسجل بالفعل في المناصب.`);
+      return;
+    }
+    saveHistory(zone);
+    state[zone].roles.push({ role: roleName, code: cleanCode });
+    render(zone);
+  }
+
+  function removeRole(zone, index) {
+    saveHistory(zone);
+    state[zone].roles.splice(index, 1);
+    render(zone);
+  }
+
+  function removeUnit(zone, sectorName, index) {
+    saveHistory(zone);
+    const removed = state[zone].distribution[sectorName].splice(index, 1)[0];
+    const uIdx = state[zone].units.indexOf(removed);
+    if (uIdx > -1) state[zone].units.splice(uIdx, 1);
+    render(zone);
+  }
+
+  function resetZone(zone) {
+    saveHistory(zone);
+    state[zone].roles = [];
+    state[zone].units = [];
+    state[zone].seconds = 0;
+    initZone(zone);
+    render(zone);
+  }
+
+  function toggleDigits(zone) {
+    state[zone].threeDigits = !state[zone].threeDigits;
+    document.getElementById(`digits-${zone}`).textContent = `3 أرقام: ${state[zone].threeDigits ? 'مفعل' : 'معطل'}`;
+  }
+
+  function incReport(zone) {
+    state[zone].report++;
+    document.getElementById(`rep-${zone}`).textContent = state[zone].report;
+  }
+
+  function render(zone) {
+    const rolesEl = document.getElementById(`roles-${zone}`);
+    rolesEl.innerHTML = state[zone].roles.map((r, i) => `
+      <div class="role-chip">
+        <span>${r.role}:</span> ${r.code}
+        <button onclick="removeRole('${zone}', ${i})">✕</button>
+      </div>
+    `).join('');
+
+    const sectorsEl = document.getElementById(`sectors-${zone}`);
+    sectorsEl.innerHTML = PRIORITIES[zone].sectors.map((sec, idx) => {
+      const assigned = state[zone].distribution[sec.name] || [];
+      return `
+        <div class="sector-card">
+          <div class="sector-head">
+            <span>${idx + 1}. ${sec.name}</span>
+            <span class="cap-tag">${assigned.length}/${sec.max}</span>
+          </div>
+          ${assigned.map((u, uIdx) => `
+            <div class="unit-item">
+              <span>${u}</span>
+              <button onclick="removeUnit('${zone}', '${sec.name}', ${uIdx})">✕</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function copyReport() {
+    const buildText = (zone, title) => {
+      let out = `📌 **تقرير ${title} رقم: ${state[zone].report}**\n`;
+      if (state[zone].roles.length) {
+        out += state[zone].roles.map(r => `- ${r.role}: ${r.code}`).join('\n') + '\n';
+      }
+      PRIORITIES[zone].sectors.forEach(sec => {
+        const list = state[zone].distribution[sec.name] || [];
+        if (list.length) {
+          out += `• ${sec.name} (${list.length}/${sec.max}): ${list.join(' ، ')}\n`;
+        }
+      });
+      return out;
+    };
+
+    const fullReport = `${buildText('LS', 'لوس سانتوس (LS)')}\n------------------\n${buildText('SB', 'ساندي وبوليتو (SB)')}`;
+    navigator.clipboard.writeText(fullReport).then(() => {
+      alert('✅ تم نسخ التقرير الموزع حسب الأولويات بنجاح!');
+    });
+  }
+
+  setInterval(() => {
+    ['LS', 'SB'].forEach(zone => {
+      state[zone].seconds++;
+      const m = String(Math.floor(state[zone].seconds / 60)).padStart(2, '0');
+      const s = String(state[zone].seconds % 60).padStart(2, '0');
+      document.getElementById(`timer-${zone}`).textContent = `${m}:${s}`;
+    });
+  }, 1000);
+
+  initZone('LS');
+  initZone('SB');
+  render('LS');
+  render('SB');
+</script>
+</body>
+</html>
