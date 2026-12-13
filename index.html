@@ -17,6 +17,7 @@
       --green: #10b981;
       --amber: #f59e0b;
       --teal: #0d9488;
+      --purple: #7c3aed;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #2b3a5c;
@@ -29,7 +30,7 @@
       padding: 20px;
     }
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
     }
     header {
@@ -58,14 +59,11 @@
       background: var(--card);
       color: var(--muted);
       cursor: pointer;
-      transition: 0.15s;
     }
-    .zone-tab:hover { border-color: #475569; color: #fff; }
     .zone-tab.active {
       background: var(--blue);
       border-color: #60a5fa;
       color: #fff;
-      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
     }
 
     .panel {
@@ -79,12 +77,12 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .panel-title { font-size: 1.4rem; font-weight: bold; }
+    .panel-title { font-size: 1.35rem; font-weight: bold; }
     .meta-inputs {
       display: flex;
       flex-wrap: wrap;
@@ -125,7 +123,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     button {
       background: var(--card-2);
@@ -135,11 +133,428 @@
       border-radius: 10px;
       cursor: pointer;
       font-size: 0.9rem;
-      transition: 0.15s;
     }
     button:hover { background: #263659; }
     button.primary { background: var(--blue); border-color: var(--blue); font-weight: bold; }
     button.primary:hover { background: var(--blue-hover); }
     button.add-unit { background: var(--teal); border-color: var(--teal); font-weight: bold; }
     button.add-unit:hover { background: #0f766e; }
-    button.random-btn { background: #7c3aed; border-color: #7c3aed; font-weight: bold; }
+    button.random-btn { background: var(--purple); border-color: var(--purple); font-weight: bold; }
+    button.random-btn:hover { background: #6d28d9; }
+    button.danger { background: var(--accent); border-color: var(--accent); }
+    button.danger:hover { background: var(--accent-hover); }
+    button.success { background: var(--green); border-color: var(--green); color: #052e16; font-weight: bold; }
+
+    .dropdown { position: relative; display: inline-block; }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 112%;
+      right: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 220px;
+      padding: 6px;
+      z-index: 40;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: block;
+      font-size: 0.88rem;
+    }
+    .dropdown-item:hover { background: var(--card-2); }
+
+    .roles-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .roles-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .role-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-chip span { color: var(--amber); font-weight: bold; }
+    .role-chip button { padding: 0 4px; font-size: 0.8rem; background: transparent; border: none; color: #f87171; }
+
+    .sectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .sector-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .sector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+    .cap-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .unit-item {
+      background: var(--bg);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .unit-item button { padding: 0 4px; border: none; background: transparent; color: #ef4444; }
+
+    .extra-lists {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .extra-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .extra-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--amber);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .extra-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .extra-tag {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .extra-tag button { padding: 0 3px; border: none; background: transparent; color: #f87171; }
+
+    .preview-box {
+      margin-top: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .preview-box h4 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    .footer-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 92%;
+      max-width: 520px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 0.95rem;
+    }
+    textarea { height: 180px; resize: vertical; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>EMS System - العمليات</h1>
+    <p>نظام إدارة وتوزيع تقارير العمليات — لوس سانتوس وساندي و بوليتو</p>
+  </header>
+
+  <div class="zone-switcher">
+    <button class="zone-tab active" id="tab-LS" type="button" onclick="switchZone('LS')">🏙️ لوس سانتوس (LS)</button>
+    <button class="zone-tab" id="tab-SB" type="button" onclick="switchZone('SB')">🏜️ ساندي و بوليتو (SB)</button>
+  </div>
+
+  <div class="panel" id="activePanel">
+    <div class="panel-top">
+      <div class="panel-title" id="panelTitle">تقرير عمليات ( لوس سانتوس )</div>
+      <div class="meta-inputs">
+        <div class="field-box">
+          <label for="reportNumInput">رقم التقرير:</label>
+          <input type="text" id="reportNumInput" oninput="updateReportNumber(this.value)" />
+        </div>
+        <span class="badge" id="ksaClock">السعودية: --:--</span>
+        <span class="badge" id="timerBadge">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" type="button" onclick="openImport()">📥 استيراد وحدات</button>
+      <button class="add-unit" type="button" onclick="openSingleAdd()">➕ إضافة وحدة</button>
+      <button class="random-btn" type="button" onclick="distributeRandomOnly()">🎲 توزيع عشوائي</button>
+      <button type="button" onclick="addExtraEntry('SAR')">🛟 إضافة بحث وإنقاذ</button>
+      <button type="button" onclick="addExtraEntry('LOGOUT')">🚪 إضافة تسجيل خروج</button>
+
+      <div class="dropdown" id="mainDropdown">
+        <button type="button" onclick="toggleDropdown(event)">☰ القوائم ▾</button>
+        <div class="dropdown-menu" id="mainDropdownMenu">
+          <button class="dropdown-item" type="button" id="digitsBtn" onclick="toggleDigits(); closeDropdown()">3 أرقام: مفعل</button>
+          <button class="dropdown-item" type="button" onclick="undo(); closeDropdown()">↩️ تراجع</button>
+          <button class="dropdown-item" type="button" onclick="addCustomSector(); closeDropdown()">➕ إضافة قطاع مخصص</button>
+          <button class="dropdown-item" type="button" style="color:#f87171" onclick="zeroOutZone(); closeDropdown()">🧹 تصفير التقرير (E-000)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="roles-bar">
+      <button type="button" onclick="addRole('القيادة')">➕ القيادة</button>
+      <button type="button" onclick="addRole('اشراف عام')">➕ اشراف عام</button>
+      <button type="button" onclick="addRole('مشرف ميداني')">➕ مشرف ميداني</button>
+      <button type="button" onclick="addRole('العمليات')">➕ العمليات</button>
+      <button type="button" onclick="addRole('نائب العمليات')">➕ نائب العمليات</button>
+    </div>
+
+    <div class="roles-list" id="rolesList"></div>
+    <div class="sectors" id="sectorsGrid"></div>
+
+    <div class="extra-lists">
+      <div class="extra-box">
+        <h4><span>🛟 وحدات البحث و الانقاذ</span> <button type="button" style="padding:3px 8px;font-size:0.78rem" onclick="addExtraEntry('SAR')">+ إضافة</button></h4>
+        <div class="extra-tags" id="sarList"></div>
+      </div>
+      <div class="extra-box">
+        <h4><span>🚪 تسجيل خروج</span> <button type="button" style="padding:3px 8px;font-size:0.78rem" onclick="addExtraEntry('LOGOUT')">+ إضافة</button></h4>
+        <div class="extra-tags" id="logoutList"></div>
+      </div>
+    </div>
+
+    <div class="preview-box">
+      <h4>معاينة نص التقرير الجاهز:</h4>
+      <pre id="reportPreview"></pre>
+    </div>
+
+    <div class="footer-actions">
+      <button class="success" type="button" style="padding: 12px 30px; font-size: 1rem;" onclick="copyFormattedReport()">📋 نسخ التقرير</button>
+      <button class="danger" type="button" onclick="zeroOutZone()">🧹 تصفير (E-000)</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="importModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0">استيراد الوحدات</h3>
+    <p style="color:var(--muted); font-size:0.85rem; margin:0">الصق أكواد الوحدات (كل وحدة في سطر، مع منع التكرار تلقائياً):</p>
+    <textarea id="importText" placeholder="مثال:&#10;E-328&#10;E-633&#10;H-161"></textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" onclick="closeModal('importModal')">إلغاء</button>
+      <button class="primary" type="button" onclick="processImport()">إضافة وتوزيع</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="singleAddModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0">إضافة وحدة إضافية</h3>
+    <label style="font-size:0.85rem; color:var(--muted);">كود الوحدة:</label>
+    <input type="text" id="singleUnitInput" placeholder="مثال: E-877" onkeydown="if(event.key==='Enter') processSingleAdd()" />
+    <label style="font-size:0.85rem; color:var(--muted);">القطاع:</label>
+    <select id="singleSectorSelect"></select>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+      <button type="button" onclick="closeModal('singleAddModal')">إلغاء</button>
+      <button class="add-unit" type="button" onclick="processSingleAdd()">إضافة الوحدة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ZONE_CONFIG = {
+    LS: {
+      label: 'لوس سانتوس',
+      defaultReport: '6',
+      sectors: [
+        { name: 'لام 1', max: 3 },
+        { name: 'لام 2', max: 3 },
+        { name: 'لام 3', max: 2 },
+        { name: 'لام 4', max: 3 },
+        { name: 'لام 5', max: 1 },
+        { name: 'فرسان', max: 1 },
+        { name: 'دعم', max: 2 },
+        { name: 'الميناء', max: 2 }
+      ]
+    },
+    SB: {
+      label: 'ساندي و بوليتو',
+      defaultReport: '4',
+      sectors: [
+        { name: 'سين 1', max: 4 },
+        { name: 'سين', max: 4 },
+        { name: 'باء 1', max: 3 },
+        { name: 'باء', max: 4 },
+        { name: 'جيم 1', max: 3 },
+        { name: 'جيم 2', max: 3 },
+        { name: 'دعم', max: 2 },
+        { name: 'الميناء', max: 2 }
+      ]
+    }
+  };
+
+  let activeZone = 'LS';
+
+  const state = {
+    LS: createEmptyState('LS'),
+    SB: createEmptyState('SB')
+  };
+
+  function createEmptyState(zone) {
+    const dist = {};
+    ZONE_CONFIG[zone].sectors.forEach(s => { dist[s.name] = []; });
+    return {
+      reportNum: ZONE_CONFIG[zone].defaultReport,
+      threeDigits: true,
+      roles: {},
+      units: [],
+      distribution: dist,
+      sar: [],
+      logout: [],
+      history: [],
+      seconds: 0
+    };
+  }
+
+  function getSaudiDateTimeParts() {
+    const now = new Date();
+    const timeStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Riyadh',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    }).format(now).replace('AM', 'ص').replace('PM', 'م');
+
+    const weekdayStr = new Intl.DateTimeFormat('ar-SA', {
+      timeZone: 'Asia/Riyadh',
+      weekday: 'long'
+    }).format(now);
+
+    const ymdParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Riyadh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(now).split('-');
+
+    const dateStr = `${ymdParts[0]}/${ymdParts[1]}/${ymdParts[2]}`;
+    return { timeStr, weekdayStr, dateStr };
+  }
+
+  function formatUnitCode(rawCode) {
+    const trimmed = rawCode.trim();
+    if (!trimmed || trimmed === 'E-000') return trimmed;
+    if (!state[activeZone].threeDigits) return trimmed;
+    const match = trimmed.match(/([A-Za-z]-?\d{3}|\d{3})/);
+    return match ? match[0] : trimmed;
+  }
+
+  function isDuplicateUnit(code) {
+    const norm = code.trim().toLowerCase();
+    if (!norm || norm === 'e-000') return false;
+    return state[activeZone].units.some(u => u.trim().toLowerCase() === norm);
+  }
+
+  function saveHistory() {
+    const z = state[activeZone];
+    z.history.push(JSON.stringify({
+      roles: z.roles,
+      units: z.units,
+      distribution: z.distribution,
+      sar: z.sar,
+      logout: z.logout,
+      sectors: ZONE_CONFIG[activeZone].sectors
+    }));
+    if (z.history.length > 25) z.history.shift();
+  }
+
+  function undo() {
+    const z = state[activeZone];
+    if (!z.history.length) return;
+    const prev = JSON.parse(z.history.pop());
+    z.roles = prev.roles;
+    z.units = prev.units;
+    z.distribution = prev.distribution;
+    z.sar = prev.sar || [];
+    z.logout = prev.logout || [];
+    if (prev.sectors) ZONE_CONFIG[activeZone].sectors = prev.sectors;
+    render();
+  }
+
+  function switchZone(zone) {
+    activeZone = zone;
+    document.getElementById('tab-LS').classList.toggle('active', zone === 'LS');
+    document.getElementById('tab-SB').classList.toggle('active', zone === 'SB');
+    document.getElementById('panelTitle').textContent =
