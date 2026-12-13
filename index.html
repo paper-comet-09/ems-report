@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مولّد تقرير عمليات - لوس سانتوس</title>
+  <title>مولّد تقرير العمليات</title>
   <style>
     * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
     body {
@@ -28,7 +28,7 @@
       border-radius: 12px;
       padding: 18px;
     }
-    h1, h2 { margin-top: 0; color: #38bdf8; font-size: 1.2rem; }
+    h2 { margin-top: 0; color: #38bdf8; font-size: 1.2rem; }
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -94,8 +94,11 @@
 
       <div class="row">
         <div class="field">
-          <label for="sector">المنطقة / القطاع</label>
-          <input id="sector" type="text" value="لوس سانتوس" />
+          <label for="sector">المنطقة</label>
+          <select id="sector">
+            <option value="لوس سانتوس" selected>لوس سانتوس</option>
+            <option value="ساندي و بوليتو">ساندي و بوليتو</option>
+          </select>
         </div>
         <div class="field">
           <label for="reportNumber">رقم التقرير (يدوي)</label>
@@ -142,54 +145,54 @@
 
       <div class="row">
         <div class="field">
-          <label>القيادة</label>
-          <input id="u_leadership" type="text" value="E-000" />
+          <label for="u_leadership">القيادة</label>
+          <select id="u_leadership" class="unit-select"></select>
         </div>
         <div class="field">
-          <label>اشراف عام</label>
-          <input id="u_supervision" type="text" value="E-000" />
+          <label for="u_supervision">اشراف عام</label>
+          <select id="u_supervision" class="unit-select"></select>
         </div>
       </div>
 
       <div class="row">
         <div class="field">
-          <label>مشرف ميداني</label>
-          <input id="u_fieldSupervisor" type="text" value="E-000" />
+          <label for="u_fieldSupervisor">مشرف ميداني</label>
+          <select id="u_fieldSupervisor" class="unit-select"></select>
         </div>
         <div class="field">
-          <label>العمليات</label>
-          <input id="u_ops" type="text" value="E-000" />
+          <label for="u_ops">العمليات</label>
+          <select id="u_ops" class="unit-select"></select>
         </div>
       </div>
 
       <div class="field">
-        <label>نائب العمليات</label>
-        <input id="u_deputyOps" type="text" value="E-000" />
+        <label for="u_deputyOps">نائب العمليات</label>
+        <select id="u_deputyOps" class="unit-select"></select>
       </div>
 
       <div class="row">
-        <div class="field"><label>لام 1</label><input id="u_lam1" type="text" value="E-000" /></div>
-        <div class="field"><label>لام 2</label><input id="u_lam2" type="text" value="E-000" /></div>
+        <div class="field"><label for="u_lam1">لام 1</label><select id="u_lam1" class="unit-select"></select></div>
+        <div class="field"><label for="u_lam2">لام 2</label><select id="u_lam2" class="unit-select"></select></div>
       </div>
 
       <div class="row">
-        <div class="field"><label>لام 3</label><input id="u_lam3" type="text" value="E-000" /></div>
-        <div class="field"><label>لام 4</label><input id="u_lam4" type="text" value="E-000" /></div>
+        <div class="field"><label for="u_lam3">لام 3</label><select id="u_lam3" class="unit-select"></select></div>
+        <div class="field"><label for="u_lam4">لام 4</label><select id="u_lam4" class="unit-select"></select></div>
       </div>
 
       <div class="row">
-        <div class="field"><label>لام 5</label><input id="u_lam5" type="text" value="E-000" /></div>
-        <div class="field"><label>فرسان</label><input id="u_fursan" type="text" value="E-000" /></div>
+        <div class="field"><label for="u_lam5">لام 5</label><select id="u_lam5" class="unit-select"></select></div>
+        <div class="field"><label for="u_fursan">فرسان</label><select id="u_fursan" class="unit-select"></select></div>
       </div>
 
       <div class="row">
-        <div class="field"><label>دعم</label><input id="u_support" type="text" value="E-000" /></div>
-        <div class="field"><label>الميناء</label><input id="u_port" type="text" value="E-000" /></div>
+        <div class="field"><label for="u_support">دعم</label><select id="u_support" class="unit-select"></select></div>
+        <div class="field"><label for="u_port">الميناء</label><select id="u_port" class="unit-select"></select></div>
       </div>
 
       <div class="field">
-        <label>وحدات البحث و الانقاذ</label>
-        <input id="u_sar" type="text" value="E-000" />
+        <label for="u_sar">وحدات البحث و الانقاذ</label>
+        <select id="u_sar" class="unit-select"></select>
       </div>
 
       <div class="field">
@@ -209,6 +212,36 @@
   </div>
 
   <script>
+    const unitOptions = [
+      "E-000",
+      "E-014",
+      "E-037",
+      "E-065",
+      "E-161",
+      "E-328",
+      "E-361",
+      "E-633",
+      "E-866",
+      "E-873",
+      "E-877",
+      "E-888",
+      "H-161",
+      "P-361",
+      "@v62.",
+      "E-888 | @rayan15f",
+      "E-877 | <@937105755067285556>"
+    ];
+
+    document.querySelectorAll("select.unit-select").forEach(select => {
+      unitOptions.forEach(code => {
+        const option = document.createElement("option");
+        option.value = code;
+        option.textContent = code;
+        if (code === "E-000") option.selected = true;
+        select.appendChild(option);
+      });
+    });
+
     const outputEl = document.getElementById("outputReport");
     const copyBtn = document.getElementById("copyBtn");
     const manualFieldsEl = document.getElementById("manualDateFields");
@@ -262,46 +295,46 @@
       const report = `تم تحديث تقرير عمليات  ( ${sector} ) رقم ( ${reportNum} )  في تمام الساعه  (${timeText} )  في يوم ( ${dayText} ) التاريخ ${dateText}
 
 القيادة :
-${document.getElementById("u_leadership").value.trim() || "E-000"}
+${document.getElementById("u_leadership").value}
 
 اشراف عام :
-${document.getElementById("u_supervision").value.trim() || "E-000"}
+${document.getElementById("u_supervision").value}
 
 مشرف ميداني :  
-${document.getElementById("u_fieldSupervisor").value.trim() || "E-000"} 
+${document.getElementById("u_fieldSupervisor").value} 
 
 العمليات :
-${document.getElementById("u_ops").value.trim() || "E-000"} 
+${document.getElementById("u_ops").value} 
 
 نائب العمليات :
-${document.getElementById("u_deputyOps").value.trim() || "E-000"} 
+${document.getElementById("u_deputyOps").value} 
 
 لام 1 :
-${document.getElementById("u_lam1").value.trim() || "E-000"}
+${document.getElementById("u_lam1").value}
 
 لام 2 :
-${document.getElementById("u_lam2").value.trim() || "E-000"}
+${document.getElementById("u_lam2").value}
 
 لام 3 :
-${document.getElementById("u_lam3").value.trim() || "E-000"}
+${document.getElementById("u_lam3").value}
 
 لام 4 :
-${document.getElementById("u_lam4").value.trim() || "E-000"}
+${document.getElementById("u_lam4").value}
 
 لام 5 :
-${document.getElementById("u_lam5").value.trim() || "E-000"}
+${document.getElementById("u_lam5").value}
 
 فرسان :
-${document.getElementById("u_fursan").value.trim() || "E-000"}
+${document.getElementById("u_fursan").value}
 
 دعم :
-${document.getElementById("u_support").value.trim() || "E-000"}
+${document.getElementById("u_support").value}
 
 الميناء :
-${document.getElementById("u_port").value.trim() || "E-000"}
+${document.getElementById("u_port").value}
 
 وحدات البحث و الانقاذ :
-${document.getElementById("u_sar").value.trim() || "E-000"}
+${document.getElementById("u_sar").value}
 
 تسجيل خروج :
 ${signoutLines || "E-000"}`;
