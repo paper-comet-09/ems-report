@@ -1,725 +1,377 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EMS System - Professional Filtering</title>
-  <link rel="icon" href="data:,">
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #273549;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --blue: #3b82f6;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 20px;
-    }
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-      padding: 16px;
-      background: var(--card);
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    header h1 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
-    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-      gap: 20px;
-    }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-    .panel-title { font-size: 1.25rem; font-weight: bold; }
-    .meta { display: flex; gap: 10px; align-items: center; }
-    .badge {
-      background: var(--card-2);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    button, .menu-btn {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      transition: 0.15s;
-    }
-    button:hover, .menu-btn:hover { background: #334155; }
-    button.primary { background: var(--blue); border-color: var(--blue); }
-    button.primary:hover { background: #2563eb; }
-    button.add-unit { background: #0d9488; border-color: #0d9488; font-weight: bold; }
-    button.add-unit:hover { background: #0f766e; }
-    button.danger { background: var(--accent); border-color: var(--accent); }
-    button.danger:hover { background: var(--accent-hover); }
-    button.success { background: var(--green); border-color: var(--green); color: #052e16; font-weight: bold; }
-
-    /* قائمة منسدلة للأدوات والقوائم */
-    .dropdown {
-      position: relative;
-      display: inline-block;
-    }
-    .dropdown-menu {
-      display: none;
-      position: absolute;
-      top: 110%;
-      right: 0;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      min-width: 195px;
-      padding: 6px;
-      z-index: 30;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-    }
-    .dropdown.open .dropdown-menu {
-      display: block;
-    }
-    .dropdown-item {
-      width: 100%;
-      text-align: right;
-      background: transparent;
-      border: none;
-      padding: 8px 10px;
-      border-radius: 6px;
-      display: block;
-      font-size: 0.85rem;
-    }
-    .dropdown-item:hover {
-      background: var(--card-2);
-    }
-
-    .roles-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px dashed var(--border);
-    }
-    .roles-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .role-chip {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-chip span { color: var(--amber); font-weight: bold; }
-    .role-chip button { padding: 0 5px; font-size: 0.75rem; background: transparent; border: none; color: #f87171; }
-    .sectors {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
-    }
-    .sector-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .sector-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
-      margin-bottom: 6px;
-      font-size: 0.92rem;
-    }
-    .cap-tag {
-      font-size: 0.75rem;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-    .unit-item {
-      background: var(--bg);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.83rem;
-      margin-top: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .unit-item button { padding: 0 4px; border: none; background: transparent; color: #ef4444; }
-    .notice {
-      margin-top: 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.6);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-    .footer-actions {
-      margin-top: 22px;
-      text-align: center;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-    }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      width: 92%;
-      max-width: 480px;
-    }
-    textarea, input[type="text"], select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin: 10px 0;
-      font-size: 0.95rem;
-    }
-    textarea {
-      height: 160px;
-      resize: vertical;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوليتو - تقرير نائب عمليات الهلال الأحمر</title>
+<meta name="claude:search" content="أداة لفرز وتوزيع وحدات الإسعاف الميدانية على القطاعات حسب الأولوية. يختار المستخدم منطقة واحدة (لوس سانتوس أو ساندي وبوليتو) ثم يستورد الوحدات ويضيف المناصب وينسخ التقرير. تشبه لوحات توزيع الوحدات في ألعاب لعب الأدوار.">
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--card2:#273549;--accent:#ef4444;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--border:#334155;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);padding:16px}
+header{text-align:center;margin-bottom:16px;padding:14px;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+header h1{margin:0 0 6px;font-size:1.5rem}header p{margin:0;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tab{flex:1;padding:14px;font-size:1.05rem;font-weight:bold;border-radius:12px;background:var(--card);border:2px solid var(--border)}
+.tab.on{border-color:var(--blue);background:#1d3a6b}
+.tab small{display:block;color:var(--muted);font-weight:normal;font-size:.78rem;margin-top:3px}
+.hint{text-align:center;color:var(--muted);padding:40px 16px;background:var(--card);border:1px dashed var(--border);border-radius:14px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:900px;margin:0 auto}
+.ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.pt{font-size:1.25rem;font-weight:bold}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--card2);padding:5px 10px;border-radius:8px;font-size:.88rem;border:1px solid var(--border)}
+.badge.warn{background:#7c2d12;border-color:var(--amber);color:#fde68a}
+button{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.86rem;transition:.15s}
+button:hover{background:#334155}
+button.primary{background:var(--blue);border-color:var(--blue)}button.primary:hover{background:#2563eb}
+button.add{background:#0d9488;border-color:#0d9488;font-weight:bold}button.add:hover{background:#0f766e}
+button.success{background:var(--green);border-color:var(--green);color:#052e16;font-weight:bold}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.dropdown{position:relative;display:inline-block}
+.dmenu{display:none;position:absolute;top:110%;right:0;background:#0f172a;border:1px solid var(--border);border-radius:10px;min-width:195px;padding:6px;z-index:30;box-shadow:0 10px 25px rgba(0,0,0,.45)}
+.dropdown.open .dmenu{display:block}
+.ditem{width:100%;text-align:right;background:transparent;border:none;display:block}
+.ditem:hover{background:var(--card2)}
+.roles-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border)}
+.roles-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:#0f172a;border:1px solid var(--border);padding:4px 9px;border-radius:6px;font-size:.82rem;display:flex;align-items:center;gap:6px}
+.chip b{color:var(--amber)}.chip i{color:var(--muted);font-style:normal}
+.x{padding:0 5px;background:transparent;border:none;color:#f87171}
+.sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.sec{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.sh{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:6px;font-size:.92rem}
+.cap{font-size:.75rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:5px}
+.cap.over{color:#fecaca;background:#7f1d1d}
+.unit{background:var(--bg);padding:4px 8px;border-radius:6px;font-size:.83rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+.pin{color:var(--amber);font-size:.7rem;margin-inline-start:4px}
+.pool{background:#0f172a;border:1px dashed var(--amber);border-radius:10px;padding:10px;margin-bottom:12px}.pool>b{display:block;margin-bottom:6px;color:var(--amber);font-size:.88rem}
+.pool .chip,.outl .chip{display:inline-flex;margin:2px}.outl{margin-top:12px;font-size:.85rem;color:var(--muted)}
+.notice{margin-top:12px;font-size:.8rem;color:var(--muted);background:rgba(15,23,42,.6);padding:8px 10px;border-radius:8px;line-height:1.7}
+.foot{margin-top:18px;text-align:center}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.mbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;width:92%;max-width:480px}
+.mbox label{display:block;font-size:.85rem;color:var(--muted);margin-top:8px}
+textarea,input[type=text],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;margin:6px 0;font-size:.95rem}
+textarea{height:160px;resize:vertical}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0b1220;border:1px solid var(--border);padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90%;text-align:center}
+</style>
 </head>
 <body>
+<header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p></header>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
 
-<header>
-  <h1>EMS System - Professional Filtering</h1>
-  <p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p>
-</header>
-
-<div class="grid">
-  <!-- قسم لوس سانتوس LS -->
-  <div class="panel" id="panel-LS">
-    <div class="panel-header">
-      <div class="panel-title">لوس سانتوس (LS)</div>
-      <div class="meta">
-        <span class="badge">تقرير LS رقم: <strong id="rep-LS">1</strong> <button onclick="incReport('LS')" style="padding:1px 6px">+</button></span>
-        <span class="badge" id="timer-LS">00:00</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="primary" onclick="openImport('LS')">📥 استيراد الوحدات إلى LS</button>
-      <button class="add-unit" onclick="openSingleAdd('LS')">➕ إضافة وحدة</button>
-
-      <!-- قائمة منسدلة للقوائم والأدوات -->
-      <div class="dropdown" id="dd-LS">
-        <button class="menu-btn" onclick="toggleDropdown('LS', event)">☰ القوائم ▾</button>
-        <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="shuffleUnits('LS'); closeAllDropdowns()">🔄 عشوائي الميدان</button>
-          <button class="dropdown-item" id="digits-LS" onclick="toggleDigits('LS')">3 أرقام: مفعل</button>
-          <button class="dropdown-item" onclick="undo('LS'); closeAllDropdowns()">↩️ تراجع</button>
-          <button class="dropdown-item" onclick="addCustomSector('LS'); closeAllDropdowns()">➕ إضافة قطاع مخصص</button>
-          <button class="dropdown-item" style="color:#f87171" onclick="resetZone('LS'); closeAllDropdowns()">⚠️ تصفير LS</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="roles-bar">
-      <button onclick="addRole('LS','قيادة')">➕ قيادة</button>
-      <button onclick="addRole('LS','اشراف')">➕ اشراف</button>
-      <button onclick="addRole('LS','مشرف')">➕ مشرف</button>
-      <button onclick="addRole('LS','بحث')">➕ بحث</button>
-      <button onclick="addRole('LS','ميناء')">➕ ميناء</button>
-      <button onclick="addRole('LS','دعم')">➕ دعم</button>
-    </div>
-
-    <div class="roles-list" id="roles-LS"></div>
-    <div class="sectors" id="sectors-LS"></div>
-    <div class="notice">
-      • الأولوية بالترتيب: <strong>لام 2 (3) ← لام 4 (3) ← لام 1 (3) ← لام 3 (2) ← فرسان (1) ← لام 5 (1)</strong>.<br>
-      • يتم كسر الحد الأقصى تلقائياً عند وصول الوحدات إلى <strong>14</strong> | أولوية الميناء: <strong>لام 3</strong> ثم <strong>لام 4</strong>.
-    </div>
+<div class="modal" id="modal"><div class="mbox">
+  <h3 id="mTitle" style="margin-top:0"></h3><div id="mBody"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button data-act="mcancel">إلغاء</button><button class="primary" id="mOk" data-act="mok"></button>
   </div>
-
-  <!-- قسم ساندي وبوليتو SB -->
-  <div class="panel" id="panel-SB">
-    <div class="panel-header">
-      <div class="panel-title">ساندي وبوليتو (SB)</div>
-      <div class="meta">
-        <span class="badge">تقرير SB رقم: <strong id="rep-SB">1</strong> <button onclick="incReport('SB')" style="padding:1px 6px">+</button></span>
-        <span class="badge" id="timer-SB">00:00</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="primary" onclick="openImport('SB')">📥 استيراد الوحدات إلى SB</button>
-      <button class="add-unit" onclick="openSingleAdd('SB')">➕ إضافة وحدة</button>
-
-      <!-- قائمة منسدلة للقوائم والأدوات -->
-      <div class="dropdown" id="dd-SB">
-        <button class="menu-btn" onclick="toggleDropdown('SB', event)">☰ القوائم ▾</button>
-        <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="shuffleUnits('SB'); closeAllDropdowns()">🔄 عشوائي الميدان</button>
-          <button class="dropdown-item" id="digits-SB" onclick="toggleDigits('SB')">3 أرقام: مفعل</button>
-          <button class="dropdown-item" onclick="undo('SB'); closeAllDropdowns()">↩️ تراجع</button>
-          <button class="dropdown-item" onclick="addCustomSector('SB'); closeAllDropdowns()">➕ إضافة قطاع مخصص</button>
-          <button class="dropdown-item" style="color:#f87171" onclick="resetZone('SB'); closeAllDropdowns()">⚠️ تصفير SB</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="roles-bar">
-      <button onclick="addRole('SB','قيادة')">➕ قيادة</button>
-      <button onclick="addRole('SB','اشراف')">➕ اشراف</button>
-      <button onclick="addRole('SB','مشرف')">➕ مشرف</button>
-      <button onclick="addRole('SB','بحث')">➕ بحث</button>
-      <button onclick="addRole('SB','ميناء')">➕ ميناء</button>
-      <button onclick="addRole('SB','دعم')">➕ دعم</button>
-    </div>
-
-    <div class="roles-list" id="roles-SB"></div>
-    <div class="sectors" id="sectors-SB"></div>
-    <div class="notice">
-      • الأولوية بالترتيب: <strong>سين 1 (4) ← باء 1 (3) ← سين (4) ← جيم 1 (3) ← باء (4) ← جيم 2 (3)</strong>.<br>
-      • يتم كسر الحد الأقصى تلقائياً عند وصول الوحدات إلى <strong>21</strong> | أولوية ميناء حرس الحدود: <strong>سين</strong>.
-    </div>
-  </div>
-</div>
-
-<div class="footer-actions">
-  <button class="success" style="padding: 12px 28px; font-size: 1rem;" onclick="copyReport()">📋 نسخ التقرير</button>
-</div>
-
-<!-- نافذة استيراد الوحدات بالجملة -->
-<div class="modal" id="importModal">
-  <div class="modal-box">
-    <h3 id="modalTitle" style="margin-top:0">استيراد الوحدات</h3>
-    <p style="color:var(--muted); font-size:0.85rem; margin:0">الصق قائمة الوحدات (كل وحدة في سطر، وسيتم توزيعها تلقائياً حسب الأولوية ومنع التكرار):</p>
-    <textarea id="importText" placeholder="مثال:&#10;E-101&#10;E-205&#10;E-312"></textarea>
-    <div style="display:flex; gap:8px; justify-content:flex-end;">
-      <button onclick="closeImport()">إلغاء</button>
-      <button class="primary" onclick="processImport()">توزيع حسب الأولوية</button>
-    </div>
-  </div>
-</div>
-
-<!-- نافذة إضافة وحدة واحدة يدوياً -->
-<div class="modal" id="singleAddModal">
-  <div class="modal-box">
-    <h3 id="singleAddTitle" style="margin-top:0">إضافة وحدة إضافية</h3>
-    <label style="font-size:0.85rem; color:var(--muted);">كود الوحدة:</label>
-    <input type="text" id="singleUnitInput" placeholder="مثال: E-877" onkeydown="if(event.key==='Enter') processSingleAdd()" />
-    <label style="font-size:0.85rem; color:var(--muted);">طريقة التوزيع:</label>
-    <select id="singleSectorSelect"></select>
-    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
-      <button onclick="closeSingleAdd()">إلغاء</button>
-      <button class="add-unit" onclick="processSingleAdd()">إضافة الوحدة</button>
-    </div>
-  </div>
-</div>
+</div></div>
+<div id="toast"></div>
 
 <script>
-  const PRIORITIES = {
-    LS: {
-      breakLimitAt: 14,
-      portPriority: ['لام 3', 'لام 4'],
-      sectors: [
-        { name: 'لام 2', max: 3 },
-        { name: 'لام 4', max: 3 },
-        { name: 'لام 1', max: 3 },
-        { name: 'لام 3', max: 2 },
-        { name: 'فرسان', max: 1 },
-        { name: 'لام 5', max: 1 }
-      ]
-    },
-    SB: {
-      breakLimitAt: 21,
-      portPriority: ['سين'],
-      sectors: [
-        { name: 'سين 1', max: 4 },
-        { name: 'باء 1', max: 3 },
-        { name: 'سين',   max: 4 },
-        { name: 'جيم 1', max: 3 },
-        { name: 'باء',   max: 4 },
-        { name: 'جيم 2', max: 3 }
-      ]
-    }
-  };
+const ZONES={
+  LS:{title:'لوس سانتوس (LS)',breakAt:14,port:['لام 3','لام 4'],
+    sectors:[{name:'لام 2',max:3},{name:'لام 4',max:3},{name:'لام 1',max:3},{name:'لام 3',max:2},{name:'فرسان',max:1},{name:'لام 5',max:1}],
+    order:'لام 2 (3) ← لام 4 (3) ← لام 1 (3) ← لام 3 (2) ← فرسان (1) ← لام 5 (1)'},
+  SB:{title:'ساندي وبوليتو (SB)',breakAt:21,port:['سين'],
+    sectors:[{name:'سين 1',max:4},{name:'باء 1',max:3},{name:'سين',max:4},{name:'جيم 1',max:3},{name:'باء',max:4},{name:'جيم 2',max:3}],
+    order:'سين 1 (4) ← باء 1 (3) ← سين (4) ← جيم 1 (3) ← باء (4) ← جيم 2 (3)'}
+};
+const KEY='ems_v2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=z=>({report:1,digits:true,roles:[],units:[],out:[],hist:[],seconds:0,sectors:JSON.parse(JSON.stringify(ZONES[z].sectors))});
+const S={LS:fresh('LS'),SB:fresh('SB')};
+let active=null,modalCb=null,tt;
 
-  const state = {
-    LS: { report: 1, threeDigits: true, roles: [], units: [], distribution: {}, history: [], seconds: 0 },
-    SB: { report: 1, threeDigits: true, roles: [], units: [], distribution: {}, history: [], seconds: 0 }
-  };
+/* ---------- حفظ واسترجاع ---------- */
+function save(){try{localStorage.setItem(KEY,JSON.stringify({active,S}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+  ['LS','SB'].forEach(z=>{if(d.S&&d.S[z])Object.assign(S[z],d.S[z],{hist:[]})});
+  if(d.active&&S[d.active])active=d.active}catch(e){}}
 
-  let currentImportZone = 'LS';
-  let currentSingleZone = 'LS';
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
 
-  function toggleDropdown(zone, event) {
-    event.stopPropagation();
-    const el = document.getElementById(`dd-${zone}`);
-    const isOpen = el.classList.contains('open');
-    closeAllDropdowns();
-    if (!isOpen) el.classList.add('open');
+/* ---------- نافذة إدخال عامة ---------- */
+function ask(title,fields,ok,cb){
+  $('mTitle').textContent=title;$('mOk').textContent=ok;
+  $('mBody').innerHTML=fields.map((f,i)=>{
+    const l=`<label>${esc(f.label)}</label>`;
+    if(f.type==='textarea')return l+`<textarea id="f${i}" placeholder="${esc(f.ph||'')}"></textarea>`;
+    if(f.type==='select')return l+`<select id="f${i}">${f.options.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+    return l+`<input type="text" id="f${i}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}">`}).join('');
+  modalCb=()=>{if(cb(fields.map((f,i)=>$('f'+i).value))!==false)closeModal()};
+  $('modal').classList.add('open');setTimeout(()=>{const e=$('f0');e&&e.focus()},50);
+}
+function closeModal(){$('modal').classList.remove('open');modalCb=null}
+
+/* ---------- المنطق ---------- */
+function fmt(z,raw){const t=raw.trim();if(!S[z].digits)return t;const m=t.match(/([A-Za-z]-?\d{3}|\d{3})/);return m?m[0]:t}
+function exists(z,code){const c=code.toLowerCase();return S[z].units.some(u=>u.code.toLowerCase()===c)}
+function compute(z){
+  const s=S[z],d={};s.sectors.forEach(x=>d[x.name]=[]);const free=[];
+  s.units.forEach(u=>{if(u.w)return;if(u.pin&&d[u.pin])d[u.pin].push(u.code);else free.push(u.code)});
+  const top=Math.max(...s.sectors.map(x=>x.max));
+  for(let r=1;r<=top;r++)for(const x of s.sectors)
+    if(free.length&&d[x.name].length<Math.min(r,x.max))d[x.name].push(free.shift());
+  let i=0;while(free.length){d[s.sectors[i%s.sectors.length].name].push(free.shift());i++}
+  return d;
+}
+function snap(z){const s=S[z];s.hist.push(JSON.stringify({roles:s.roles,units:s.units,sectors:s.sectors,out:s.out}));if(s.hist.length>20)s.hist.shift()}
+function undo(z){const s=S[z];if(!s.hist.length)return toast('لا يوجد ما يُتراجع عنه');Object.assign(s,JSON.parse(s.hist.pop()));render()}
+function portTarget(z){const d=compute(z),sec=S[z].sectors;
+  const n=ZONES[z].port.find(p=>{const x=sec.find(q=>q.name===p);return x&&d[p].length<x.max});
+  return n||ZONES[z].port[0]}
+
+const MENT=['عمليات','نائب العمليات'];
+const RL=r=>({'اشراف':'اشراف عام','مشرف':'مشرف ميداني'}[r]||r);
+function getDid(z,c,raw){
+  const s=S[z];s.ids=s.ids||{};const k=c.toLowerCase(),t=(raw||'').trim();
+  if(!t)return s.ids[k]||'';
+  const m=t.match(/\d{15,21}/);if(!m)return false;
+  s.ids[k]=m[0];return m[0];
+}
+const RN={LS:'لوس سانتوس',SB:'ساندي و بوليتو'};
+const REP_ORDER={LS:['لام 1','لام 2','لام 3','لام 4','لام 5','فرسان'],SB:['سين 1','سين','باء 1','باء','جيم 1','جيم 2']};
+const HDR={'القيادة':'قيادة','اشراف عام':'اشراف','إشراف عام':'اشراف','مشرف ميداني':'مشرف','العمليات':'عمليات','نائب العمليات':'نائب العمليات','دعم':'دعم','الميناء':'ميناء','وحدات البحث و الانقاذ':'بحث','وحدات البحث والانقاذ':'بحث','وحدات البحث و الإنقاذ':'بحث'};
+const isPH=c=>/^[A-Za-z]-?0+$/.test(c);
+/* الوقت والتاريخ بتوقيت السعودية */
+function ksa(){
+  const d=new Date(),p={};
+  new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d).forEach(x=>p[x.type]=x.value);
+  const h=+p.hour;let day='';
+  try{day=new Intl.DateTimeFormat('ar',{timeZone:'Asia/Riyadh',weekday:'long'}).format(d)}catch(e){}
+  return{time:`${String(h%12||12).padStart(2,'0')}:${p.minute} ${h<12?'ص':'م'}`,day,date:`${p.year}/${p.month}/${p.day}`};
+}
+function buildReport(z){
+  const s=S[z],d=compute(z),k=ksa();
+  const rc=key=>s.roles.filter(r=>r.role===key).map(r=>r.did?`${r.code}${key==='عمليات'||key==='نائب العمليات'?' |':''} <@${r.did}>`:r.code);
+  const blk=(t,a,pipe)=>t+' :\n'+(pipe?(a.length?a:['E-000']).map(c=>c.includes('|')?c:c+' |').join(a.some(c=>c.includes('<@'))?'\n':' '):(a.length?a:['E-000']).join('\n'))+'\n\n';
+  let o=`تم تحديث تقرير عمليات  ( ${RN[z]} ) رقم ( ${s.report} )  في تمام الساعه  (${k.time} )  في يوم ( ${k.day} ) التاريخ ${k.date}\n\n`;
+  o+=blk('القيادة',rc('قيادة'))+blk('اشراف عام',rc('اشراف'))+blk('مشرف ميداني',rc('مشرف'))+blk('العمليات',rc('عمليات'),1)+blk('نائب العمليات',rc('نائب العمليات'),1);
+  REP_ORDER[z].filter(n=>d[n]).concat(s.sectors.map(x=>x.name).filter(n=>!REP_ORDER[z].includes(n))).forEach(n=>o+=blk(n,d[n]));
+  o+=blk('دعم',rc('دعم'))+blk('الميناء',rc('ميناء'))+blk('وحدات البحث و الانقاذ',rc('بحث'))+blk('تسجيل خروج',s.out.map(e=>e.code));
+  return o.trimEnd();
+}
+/* قراءة تقرير سابق: true نجح، false منطقة خاطئة، null غير مفهوم */
+function parseReport(z,text){
+  const s=S[z],lines=text.split(/\r?\n/).map(l=>l.trim());
+  const h=lines.find(l=>l.includes('تقرير'));
+  if(h&&h.includes(z==='LS'?'ساندي':'لوس')){toast('⚠️ هذا تقرير المنطقة الأخرى');return false}
+  const secs=[];let cur=null;
+  lines.forEach(l=>{
+    if(!l){cur=null;return}
+    const m=l.match(/^(.+?)\s*:\s*$/);
+    if(m){cur={n:m[1].trim(),c:[]};secs.push(cur);return}
+    if(cur){const cs=(l.match(/[A-Za-z]-?\d{3}/g)||[]).filter(x=>!isPH(x));cs.forEach(x=>cur.c.push(x));const im=l.match(/<@!?(\d{15,21})>/);if(im&&cs.length)(cur.ids=cur.ids||{})[cs[0]]=im[1]}
+  });
+  if(!secs.length)return null;
+  snap(z);
+  const roles=[],lists={},outs=[],ports=[],seen={};
+  const fresh1=c=>{const k=c.toLowerCase();if(seen[k])return false;seen[k]=1;return true};
+  secs.forEach(x=>{
+    if(x.n==='تسجيل خروج'){x.c.forEach(c=>{if(!outs.some(o=>o.toLowerCase()===c.toLowerCase()))outs.push(c)});return}
+    const r=HDR[x.n];
+    if(r){x.c.forEach(c=>{if(r==='ميناء')ports.push(c);else if(!roles.some(q=>q.role===r&&q.code.toLowerCase()===c.toLowerCase()))roles.push({role:r,code:c,did:(x.ids||{})[c]})});return}
+    if(s.sectors.some(q=>q.name===x.n))lists[x.n]=x.c;
+  });
+  const pin={};
+  ports.forEach(c=>{for(const n in lists)if(lists[n].some(u=>u.toLowerCase()===c.toLowerCase()))pin[c.toLowerCase()]=n});
+  const free=s.sectors.map(q=>(lists[q.name]||[]).filter(c=>!pin[c.toLowerCase()]&&fresh1(c)));
+  const units=[];
+  for(let r=0,top=Math.max(0,...free.map(a=>a.length));r<top;r++)free.forEach(a=>{if(a[r])units.push({code:a[r],pin:null,w:false})});
+  s.roles=roles;s.units=units;s.out=outs.map(c=>({code:c,u:{code:c,pin:null},r:null,t:''}));
+  ports.forEach(c=>{
+    const p=pin[c.toLowerCase()]||portTarget(z);
+    if(!s.units.some(u=>u.code.toLowerCase()===c.toLowerCase())||!pin[c.toLowerCase()])s.units.push({code:c,pin:p,w:false});
+    else s.units.find(u=>u.code.toLowerCase()===c.toLowerCase()).pin=p;
+    s.roles.push({role:'ميناء',code:c,to:p});
+  });
+  const mm=(h||'').match(/رقم\s*\(\s*(\d+)\s*\)/);
+  if(mm)s.report=(+mm[1])+1;
+  render();return true;
+}
+function importUnits(z){
+  ask('لصق التقرير السابق',[{label:'الصق التقرير السابق (أو قائمة وحدات، كل وحدة في سطر):',type:'textarea',ph:'E-101\nE-205\nE-312'}],'إضافة',v=>{
+    if(/تقرير/.test(v[0])||/^.+\s*:\s*$/m.test(v[0])){const r=parseReport(z,v[0]);if(r===false)return false;if(r===true){toast('✅ تم تحميل التقرير السابق');return}}
+    const seen=[],dups=[];
+    v[0].split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>fmt(z,l)).forEach(c=>{
+      if(exists(z,c)||seen.some(u=>u.toLowerCase()===c.toLowerCase()))dups.push(c);else seen.push(c)});
+    if(seen.length){snap(z);seen.forEach(c=>addU(z,c,null,false));render()}
+    if(dups.length)toast('⚠️ تم تجاهل المكرر: '+dups.join(' ، '));
+  });
+}
+function addUnit(z){
+  const opts=[['AUTO','حسب الأولوية بالترتيب']];const d=compute(z);
+  S[z].sectors.forEach(x=>opts.push([x.name,`تعيين مباشر في: ${x.name} (${d[x.name].length}/${x.max})`]));
+  ask(`إضافة وحدة إلى ${z}`,[{label:'كود الوحدة:',ph:'E-877'},{label:'طريقة التوزيع:',type:'select',options:opts}],'إضافة الوحدة',v=>{
+    if(!v[0].trim())return false;const c=fmt(z,v[0]);
+    if(exists(z,c)){toast(`⚠️ الوحدة (${c}) مضافة بالفعل`);return false}
+    snap(z);addU(z,c,v[1]==='AUTO'?null:v[1],false);render();
+  });
+}
+function addRole(z,role){
+  ask(`إضافة ${RL(role)}`,[{label:`كود الوحدة لـ (${RL(role)}):`,ph:'E-101'}].concat(MENT.includes(role)?[{label:'آيدي ديسكورد للمنشن (اختياري):',ph:'123456789012345678'}]:[]),'إضافة',v=>{
+    if(!v[0].trim())return false;const c=fmt(z,v[0]);
+    if(S[z].roles.some(r=>r.role===role&&r.code.toLowerCase()===c.toLowerCase())){toast(`⚠️ الكود (${c}) مسجل بالفعل في ${RL(role)}`);return false}
+    snap(z);
+    const did=getDid(z,c,v[1]);if(did===false){toast('⚠️ آيدي ديسكورد غير صحيح (أرقام فقط)');return false}
+    unOut(z,c);if(role==='ميناء'){const t=portTarget(z),u0=S[z].units.find(x=>x.code.toLowerCase()===c.toLowerCase());if(u0){u0.pin=t;u0.w=false}else addU(z,c,t,false);S[z].roles.push({role,code:c,to:t})}
+    else S[z].roles.push({role,code:c,did:did||undefined});
+    render();
+  });
+}
+function addSector(z){
+  ask('إضافة قطاع مخصص',[{label:'اسم القطاع:'},{label:'الحد الأقصى للوحدات:',value:'2'}],'إضافة',v=>{
+    const n=v[0].trim();if(!n)return false;
+    if(S[z].sectors.some(x=>x.name===n)){toast('⚠️ القطاع موجود بالفعل');return false}
+    snap(z);S[z].sectors.push({name:n,max:Math.max(1,parseInt(v[1],10)||2)});render();
+  });
+}
+function removeRole(z,i){snap(z);const r=S[z].roles.splice(i,1)[0];
+  if(r.role==='ميناء')S[z].units=S[z].units.filter(u=>u.code!==r.code);render()}
+function removeUnit(z,code){snap(z);S[z].units=S[z].units.filter(u=>u.code!==code);
+  S[z].roles=S[z].roles.filter(r=>!(r.role==='ميناء'&&r.code===code));render()}
+function unOut(z,c){S[z].out=S[z].out.filter(o=>o.code.toLowerCase()!==c.toLowerCase())}
+function addU(z,c,pin,w){unOut(z,c);S[z].units.push({code:c,pin:pin,w:!!w})}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sectorMap(d){const m={};for(const k in d)d[k].forEach(c=>m[c]=k);return m}
+/* توزيع عشوائي مختلف عن الوضع الحالي قدر الإمكان */
+function distribute(z){
+  const s=S[z];if(!s.units.length)return toast('لا توجد وحدات للتوزيع');
+  const prev=sectorMap(compute(z));snap(z);s.units.forEach(u=>u.w=false);
+  const pinned=s.units.filter(u=>u.pin),free=s.units.filter(u=>!u.pin);
+  let best=free.slice(),bs=Infinity;
+  for(let t=0;t<300&&bs>0;t++){
+    shuf(free);s.units=[...pinned,...free];
+    const m=sectorMap(compute(z));let sc=0;
+    free.forEach(u=>{if(prev[u.code]&&prev[u.code]===m[u.code])sc++});
+    if(sc<bs){bs=sc;best=free.slice()}
   }
+  s.units=[...pinned,...best];render();
+}
+function placeWaiting(z){const s=S[z];if(!s.units.some(u=>u.w))return toast('لا يوجد منتظرون');snap(z);s.units.forEach(u=>u.w=false);render()}
+function signOut(z,raw){
+  const s=S[z],c=raw.trim().toLowerCase();
+  const u=s.units.find(x=>x.code.toLowerCase()===c),ri=s.roles.findIndex(r=>r.code.toLowerCase()===c);
+  if(!u&&ri<0)return false;
+  snap(z);
+  const e={code:u?u.code:s.roles[ri].code,u:u||null,r:ri>=0?s.roles[ri]:null,t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  s.units=s.units.filter(x=>x!==u);if(ri>=0)s.roles.splice(ri,1);
+  s.out.push(e);render();return true;
+}
+function signOutPrompt(z){
+  ask('تسجيل خروج',[{label:'كود الوحدة:',ph:'E-101'}],'تسجيل الخروج',v=>{
+    if(!v[0].trim())return false;const c=fmt(z,v[0]);
+    if(!signOut(z,c)){toast('⚠️ الكود غير موجود في هذه المنطقة');return false}
+    toast(`🚪 تم تسجيل خروج ${c}`);
+  });
+}
+function returnIn(z,i){
+  const s=S[z],e=s.out[i];if(!e)return;
+  if(exists(z,e.code)){s.out.splice(i,1);toast('الكود موجود بالفعل');render();return}
+  snap(z);s.out.splice(i,1);
+  if(e.r)s.roles.push(e.r);
+  if(e.u)s.units.push({code:e.u.code,pin:e.u.pin||null,w:false});
+  render();
+}
+function reset(z){snap(z);const s=S[z];s.roles=[];s.units=[];s.out=[];s.seconds=0;render()}
 
-  function closeAllDropdowns() {
-    document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('open'));
+/* ---------- العرض ---------- */
+function render(){
+  $('tabs').innerHTML=['LS','SB'].map(z=>`<button class="tab ${active===z?'on':''}" data-act="pick" data-z="${z}">${ZONES[z].title}<small>${S[z].units.length} وحدة</small></button>`).join('');
+  const app=$('app');
+  if(!active){app.innerHTML='<div class="hint">اختر المنطقة التي تريد العمل عليها: لوس سانتوس أو ساندي وبوليتو</div>';save();return}
+  const z=active,s=S[z],cfg=ZONES[z],d=compute(z),wait=s.units.filter(u=>u.w),broke=s.units.length>=cfg.breakAt;
+  app.innerHTML=`<div class="panel">
+  <div class="ph"><div class="pt">${cfg.title}</div><div class="meta">
+    ${broke?`<span class="badge warn">⚠️ تم كسر الحد (${s.units.length}/${cfg.breakAt})</span>`:`<span class="badge">الوحدات: ${s.units.length}/${cfg.breakAt}</span>`}
+    <span class="badge">رقم التقرير: <input type="number" min="1" id="rep" value="${s.report}" style="width:70px;padding:2px 6px;margin:0;display:inline-block;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px"> <button style="padding:1px 6px" data-act="inc">+</button></span></div></div>
+  <div class="controls">
+    <button class="primary" data-act="import">📥 لصق التقرير السابق</button>
+    <button class="add" data-act="addunit">➕ إضافة وحدة</button>
+    <button class="success" data-act="distribute">🎲 توزيع</button>
+    <button data-act="signoutp">🚪 تسجيل خروج</button>
+    <div class="dropdown" id="dd"><button data-act="dd">☰ القوائم ▾</button><div class="dmenu">
+      
+      <button class="ditem" data-act="digits">3 أرقام: ${s.digits?'مفعل':'معطل'}</button>
+      <button class="ditem" data-act="undo">↩️ تراجع</button>
+      
+      <button class="ditem" style="color:#f87171" data-act="reset">⚠️ تصفير ${z}</button></div></div>
+  </div>
+  <div class="roles-bar">${['قيادة','اشراف','مشرف','عمليات','نائب العمليات','بحث','ميناء','دعم'].map(r=>`<button data-act="role" data-r="${r}">➕ ${RL(r)}</button>`).join('')}</div>
+  <div class="roles-list">${s.roles.map((r,i)=>`<div class="chip"><b>${esc(RL(r.role))}:</b> ${esc(r.code)}${r.did?' <i>🔔</i>':''}${r.to?` <i>← ${esc(r.to)}</i>`:''}<button class="x" data-act="rmrole" data-i="${i}">✕</button></div>`).join('')}</div>
+  ${wait.length?`<div class="pool"><b>⏳ بانتظار التوزيع (${wait.length}) — اضغط 🎲 توزيع</b>${wait.map(u=>`<div class="chip">${esc(u.code)}<button class="x" data-act="signout" data-c="${esc(u.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(u.code)}" title="حذف">✕</button></div>`).join('')}</div>`:''}
+  <div class="sectors">${s.sectors.map((x,i)=>{const a=d[x.name]||[];
+    return `<div class="sec"><div class="sh"><span>${i+1}. ${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
+    ${a.map(c=>{const u=s.units.find(q=>q.code===c);return `<div class="unit"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
+  ${s.out.length?`<div class="outl">🚪 سجل الخروج: ${s.out.map((e,i)=>`<div class="chip">${esc(e.code)} <i>${e.t}</i><button class="x" data-act="back" data-i="${i}" title="عودة">↩</button><button class="x" data-act="rmout" data-i="${i}" title="حذف نهائي">✕</button></div>`).join('')}</div>`:''}<div class="notice">• الأولوية بالترتيب: <strong>${cfg.order}</strong>.<br>
+  • التوزيع على جولات: وحدة واحدة لكل قطاع حسب الأولوية، ثم الجولة الثانية، وهكذا حتى اكتمال السعة.<br>
+  • كل ضغطة على 🎲 توزيع تعطي توزيعاً عشوائياً مختلفاً عن السابق؛ وعند تسجيل خروج وحدة تتقدم البقية تلقائياً لملء مكانها حسب الترتيب.<br>
+  • يُكسر الحد الأقصى للقطاعات تلقائياً عند وصول الوحدات إلى <strong>${cfg.breakAt}</strong>؛ الفائض يُوزَّع دورياً بدءاً من الأعلى أولوية.</div>
+  </div>
+  <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ تقرير ${z}</button><div style="margin-top:14px;font-size:.75rem;color:var(--muted);opacity:.55">صنع بواسطة مهدي بن حلمي</div></div>`;
+  save();
+}
+const tm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+
+function copyReport(){
+  const z=active,s=S[z],d=compute(z);
+  let o=buildReport(z);
+  
+  
+  
+  const ok=()=>toast('✅ تم نسخ التقرير بنجاح');
+  const fb=()=>{const t=document.createElement('textarea');t.value=o;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy')?ok():toast('تعذر النسخ')}catch(e){toast('تعذر النسخ')}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(o).then(ok,fb);else fb();
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b){document.querySelectorAll('.dropdown').forEach(x=>x.classList.remove('open'));return}
+  const a=b.dataset.act,z=active;
+  if(a==='dd'){e.stopPropagation();$('dd').classList.toggle('open');return}
+  document.querySelectorAll('.dropdown').forEach(x=>x.classList.remove('open'));
+  switch(a){
+    case 'pick':active=b.dataset.z;render();break;
+    case 'mok':modalCb&&modalCb();break;
+    case 'mcancel':closeModal();break;
+    case 'inc':S[z].report++;render();break;
+    case 'import':importUnits(z);break;
+    case 'addunit':addUnit(z);break;
+    case 'distribute':distribute(z);break;
+    case 'placew':placeWaiting(z);break;
+    case 'signoutp':signOutPrompt(z);break;
+    case 'signout':signOut(z,b.dataset.c);break;
+    case 'back':returnIn(z,+b.dataset.i);break;
+    case 'rmout':snap(z);S[z].out.splice(+b.dataset.i,1);render();break;
+    case 'digits':S[z].digits=!S[z].digits;render();break;
+    case 'undo':undo(z);break;
+    case 'addsector':addSector(z);break;
+    case 'reset':reset(z);break;
+    case 'role':addRole(z,b.dataset.r);break;
+    case 'rmrole':removeRole(z,+b.dataset.i);break;
+    case 'rmunit':removeUnit(z,b.dataset.c);break;
+    case 'copy':copyReport();break;
   }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('#modal input')&&modalCb)modalCb();
+  if(e.key==='Escape')closeModal();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='rep'&&active){const n=parseInt(e.target.value,10);S[active].report=n>0?n:1;render()}
+});
+setInterval(()=>{['LS','SB'].forEach(z=>S[z].seconds++);
+  if(active){const t=$('timer');if(t)t.textContent=tm(S[active].seconds)}},1000);
 
-  document.addEventListener('click', closeAllDropdowns);
-
-  function initZone(zone) {
-    state[zone].distribution = {};
-    PRIORITIES[zone].sectors.forEach(s => {
-      state[zone].distribution[s.name] = [];
-    });
-  }
-
-  function saveHistory(zone) {
-    state[zone].history.push(JSON.stringify({
-      roles: state[zone].roles,
-      units: state[zone].units,
-      distribution: state[zone].distribution,
-      sectors: PRIORITIES[zone].sectors
-    }));
-    if (state[zone].history.length > 20) state[zone].history.shift();
-  }
-
-  function undo(zone) {
-    if (!state[zone].history.length) return;
-    const prev = JSON.parse(state[zone].history.pop());
-    state[zone].roles = prev.roles;
-    state[zone].units = prev.units;
-    state[zone].distribution = prev.distribution;
-    if (prev.sectors) PRIORITIES[zone].sectors = prev.sectors;
-    render(zone);
-  }
-
-  function addCustomSector(zone) {
-    const name = prompt(`أدخل اسم القطاع الجديد في ${zone}:`);
-    if (!name || !name.trim()) return;
-    const maxStr = prompt(`أدخل الحد الأقصى للوحدات في (${name.trim()}):`, '2');
-    const max = Math.max(1, parseInt(maxStr, 10) || 2);
-    saveHistory(zone);
-    const cleanName = name.trim();
-    PRIORITIES[zone].sectors.push({ name: cleanName, max });
-    if (!state[zone].distribution[cleanName]) state[zone].distribution[cleanName] = [];
-    render(zone);
-  }
-
-  function distributeByPriority(zone, unitsList) {
-    initZone(zone);
-    const config = PRIORITIES[zone];
-    let queue = [...unitsList];
-
-    for (const sector of config.sectors) {
-      while (queue.length > 0 && state[zone].distribution[sector.name].length < sector.max) {
-        state[zone].distribution[sector.name].push(queue.shift());
-      }
-    }
-
-    let idx = 0;
-    while (queue.length > 0) {
-      const sectorName = config.sectors[idx % config.sectors.length].name;
-      state[zone].distribution[sectorName].push(queue.shift());
-      idx++;
-    }
-  }
-
-  function formatUnitCode(zone, rawCode) {
-    const trimmed = rawCode.trim();
-    if (!state[zone].threeDigits) return trimmed;
-    const match = trimmed.match(/([A-Za-z]-?\d{3}|\d{3})/);
-    return match ? match[0] : trimmed;
-  }
-
-  function isDuplicateUnit(zone, code) {
-    const normalized = code.trim().toLowerCase();
-    return state[zone].units.some(u => u.trim().toLowerCase() === normalized);
-  }
-
-  function openImport(zone) {
-    currentImportZone = zone;
-    document.getElementById('modalTitle').textContent = `استيراد الوحدات إلى ${zone}`;
-    document.getElementById('importText').value = '';
-    document.getElementById('importModal').classList.add('open');
-  }
-
-  function closeImport() {
-    document.getElementById('importModal').classList.remove('open');
-  }
-
-  function processImport() {
-    const raw = document.getElementById('importText').value;
-    const lines = raw.split(/\r?\n/)
-      .map(l => l.trim())
-      .filter(Boolean)
-      .map(l => formatUnitCode(currentImportZone, l));
-
-    if (!lines.length) return closeImport();
-
-    const uniqueNewUnits = [];
-    const duplicates = [];
-
-    lines.forEach(code => {
-      if (
-        isDuplicateUnit(currentImportZone, code) ||
-        uniqueNewUnits.some(u => u.toLowerCase() === code.toLowerCase())
-      ) {
-        duplicates.push(code);
-      } else {
-        uniqueNewUnits.push(code);
-      }
-    });
-
-    if (duplicates.length) {
-      alert(`⚠️ تم تجاهل الوحدات المكررة لأنها موجودة مسبقاً: ${duplicates.join(' ، ')}`);
-    }
-
-    if (uniqueNewUnits.length) {
-      saveHistory(currentImportZone);
-      state[currentImportZone].units = [...state[currentImportZone].units, ...uniqueNewUnits];
-      distributeByPriority(currentImportZone, state[currentImportZone].units);
-      render(currentImportZone);
-    }
-
-    closeImport();
-  }
-
-  function openSingleAdd(zone) {
-    currentSingleZone = zone;
-    document.getElementById('singleAddTitle').textContent = `إضافة وحدة إضافية إلى ${zone}`;
-    const input = document.getElementById('singleUnitInput');
-    input.value = '';
-
-    const select = document.getElementById('singleSectorSelect');
-    const options = [`<option value="AUTO">توزيع تلقائي حسب الأولوية (الأعلى أولوية)</option>`];
-    PRIORITIES[zone].sectors.forEach(sec => {
-      const count = (state[zone].distribution[sec.name] || []).length;
-      options.push(`<option value="${sec.name}">تعيين مباشر في: ${sec.name} (${count}/${sec.max})</option>`);
-    });
-    select.innerHTML = options.join('');
-
-    document.getElementById('singleAddModal').classList.add('open');
-    setTimeout(() => input.focus(), 50);
-  }
-
-  function closeSingleAdd() {
-    document.getElementById('singleAddModal').classList.remove('open');
-  }
-
-  function processSingleAdd() {
-    const raw = document.getElementById('singleUnitInput').value;
-    if (!raw || !raw.trim()) return;
-
-    const code = formatUnitCode(currentSingleZone, raw);
-
-    if (isDuplicateUnit(currentSingleZone, code)) {
-      alert(`⚠️ الوحدة (${code}) مضافة بالفعل في ${currentSingleZone} ولا يمكن تكرارها.`);
-      return;
-    }
-
-    const targetSector = document.getElementById('singleSectorSelect').value;
-
-    saveHistory(currentSingleZone);
-    state[currentSingleZone].units.push(code);
-
-    if (targetSector === 'AUTO') {
-      const config = PRIORITIES[currentSingleZone];
-      let placed = false;
-      for (const sector of config.sectors) {
-        if (state[currentSingleZone].distribution[sector.name].length < sector.max) {
-          state[currentSingleZone].distribution[sector.name].push(code);
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) {
-        let bestSector = config.sectors[0].name;
-        let minRatio = Infinity;
-        for (const sector of config.sectors) {
-          const ratio = state[currentSingleZone].distribution[sector.name].length / sector.max;
-          if (ratio < minRatio) {
-            minRatio = ratio;
-            bestSector = sector.name;
-          }
-        }
-        state[currentSingleZone].distribution[bestSector].push(code);
-      }
-    } else {
-      state[currentSingleZone].distribution[targetSector].push(code);
-    }
-
-    closeSingleAdd();
-    render(currentSingleZone);
-  }
-
-  function shuffleUnits(zone) {
-    if (!state[zone].units.length) return;
-    saveHistory(zone);
-    const arr = [...state[zone].units];
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    state[zone].units = arr;
-    distributeByPriority(zone, arr);
-    render(zone);
-  }
-
-  function addRole(zone, roleName) {
-    const unitCode = prompt(`أدخل كود الوحدة لـ (${roleName}):`);
-    if (!unitCode || !unitCode.trim()) return;
-    const cleanCode = unitCode.trim();
-    if (state[zone].roles.some(r => r.code.toLowerCase() === cleanCode.toLowerCase())) {
-      alert(`⚠️ الكود (${cleanCode}) مسجل بالفعل في المناصب.`);
-      return;
-    }
-    saveHistory(zone);
-    state[zone].roles.push({ role: roleName, code: cleanCode });
-    render(zone);
-  }
-
-  function removeRole(zone, index) {
-    saveHistory(zone);
-    state[zone].roles.splice(index, 1);
-    render(zone);
-  }
-
-  function removeUnit(zone, sectorName, index) {
-    saveHistory(zone);
-    const removed = state[zone].distribution[sectorName].splice(index, 1)[0];
-    const uIdx = state[zone].units.indexOf(removed);
-    if (uIdx > -1) state[zone].units.splice(uIdx, 1);
-    render(zone);
-  }
-
-  function resetZone(zone) {
-    saveHistory(zone);
-    state[zone].roles = [];
-    state[zone].units = [];
-    state[zone].seconds = 0;
-    initZone(zone);
-    render(zone);
-  }
-
-  function toggleDigits(zone) {
-    state[zone].threeDigits = !state[zone].threeDigits;
-    document.getElementById(`digits-${zone}`).textContent = `3 أرقام: ${state[zone].threeDigits ? 'مفعل' : 'معطل'}`;
-  }
-
-  function incReport(zone) {
-    state[zone].report++;
-    document.getElementById(`rep-${zone}`).textContent = state[zone].report;
-  }
-
-  function render(zone) {
-    const rolesEl = document.getElementById(`roles-${zone}`);
-    rolesEl.innerHTML = state[zone].roles.map((r, i) => `
-      <div class="role-chip">
-        <span>${r.role}:</span> ${r.code}
-        <button onclick="removeRole('${zone}', ${i})">✕</button>
-      </div>
-    `).join('');
-
-    const sectorsEl = document.getElementById(`sectors-${zone}`);
-    sectorsEl.innerHTML = PRIORITIES[zone].sectors.map((sec, idx) => {
-      const assigned = state[zone].distribution[sec.name] || [];
-      return `
-        <div class="sector-card">
-          <div class="sector-head">
-            <span>${idx + 1}. ${sec.name}</span>
-            <span class="cap-tag">${assigned.length}/${sec.max}</span>
-          </div>
-          ${assigned.map((u, uIdx) => `
-            <div class="unit-item">
-              <span>${u}</span>
-              <button onclick="removeUnit('${zone}', '${sec.name}', ${uIdx})">✕</button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }).join('');
-  }
-
-  function copyReport() {
-    const buildText = (zone, title) => {
-      let out = `📌 **تقرير ${title} رقم: ${state[zone].report}**\n`;
-      if (state[zone].roles.length) {
-        out += state[zone].roles.map(r => `- ${r.role}: ${r.code}`).join('\n') + '\n';
-      }
-      PRIORITIES[zone].sectors.forEach(sec => {
-        const list = state[zone].distribution[sec.name] || [];
-        if (list.length) {
-          out += `• ${sec.name} (${list.length}/${sec.max}): ${list.join(' ، ')}\n`;
-        }
-      });
-      return out;
-    };
-
-    const fullReport = `${buildText('LS', 'لوس سانتوس (LS)')}\n------------------\n${buildText('SB', 'ساندي وبوليتو (SB)')}`;
-    navigator.clipboard.writeText(fullReport).then(() => {
-      alert('✅ تم نسخ التقرير الموزع حسب الأولويات بنجاح!');
-    });
-  }
-
-  setInterval(() => {
-    ['LS', 'SB'].forEach(zone => {
-      state[zone].seconds++;
-      const m = String(Math.floor(state[zone].seconds / 60)).padStart(2, '0');
-      const s = String(state[zone].seconds % 60).padStart(2, '0');
-      document.getElementById(`timer-${zone}`).textContent = `${m}:${s}`;
-    });
-  }, 1000);
-
-  initZone('LS');
-  initZone('SB');
-  render('LS');
-  render('SB');
+load();render();
 </script>
 </body>
 </html>
