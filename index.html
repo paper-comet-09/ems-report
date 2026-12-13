@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>بوليتو - تقرير نائب عمليات الهلال الأحمر</title>
-<meta name="claude:search" content="أداة لفرز وتوزيع وحدات الإسعاف الميدانية على القطاعات حسب الأولوية. يختار المستخدم منطقة واحدة (لوس سانتوس أو ساندي وبوليتو) ثم يستورد الوحدات ويضيف المناصب وينسخ التقرير. تشبه لوحات توزيع الوحدات في ألعاب لعب الأدوار.">
+<meta name="claude:search" content="أداة لفرز وتوزيع وحدات الإسعاف الميدانية على المناطق حسب الأولوية. يختار المستخدم منطقة واحدة (لوس سانتوس أو ساندي وبوليتو) ثم يستورد الوحدات ويضيف المناصب وينسخ التقرير. تشبه لوحات توزيع الوحدات في ألعاب لعب الأدوار.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#151f33;--card2:#1d2a42;--line:#2a3a57;--text:#f1f5f9;--muted:#8fa3bf;--red:#ef4444;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--teal:#14b8a6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -110,11 +110,17 @@ button:active{transform:scale(.95)}
 .stats b{display:block;font-size:1.25rem}.stats span{font-size:.74rem;color:var(--muted)}
 .unit[draggable]{cursor:grab}.unit.drag{opacity:.4}
 .sec.dropover{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.25);transform:scale(1.02)}
+.dhikr{position:fixed;left:14px;top:50%;transform:translateY(-50%);width:170px;padding:14px 12px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:14px;text-align:center;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dhikr small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:6px}
+.dhikr div{font-size:1.02rem;line-height:1.9;min-height:3.8em;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+.dhikr div.fade{opacity:0}
+@media(max-width:1250px){.dhikr{position:static;transform:none;width:auto;max-width:900px;margin:0 auto 14px;padding:10px 14px}.dhikr div{min-height:0;font-size:.95rem}}
 @media(max-width:560px){.panel{padding:14px}.controls button{flex:1 1 45%}.sectors{grid-template-columns:repeat(2,1fr)}header h1{font-size:1.2rem}}
 </style>
 </head>
 <body>
 <header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p><button id="installBtn" class="primary" hidden style="margin-top:10px">⬇️ تثبيت كبرنامج على الكمبيوتر</button></header>
+<aside class="dhikr"><small>🤍 ذِكر</small><div id="dhikrText"></div></aside>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 
@@ -128,10 +134,10 @@ button:active{transform:scale(.95)}
 
 <script>
 const ZONES={
-  LS:{title:'لوس سانتوس (LS)',breakAt:14,port:['لام 3','لام 4'],
+  LS:{title:'لوس سانتوس',breakAt:14,port:['لام 3','لام 4'],
     sectors:[{name:'لام 2',max:3},{name:'لام 4',max:3},{name:'لام 1',max:3},{name:'لام 3',max:2},{name:'فرسان',max:1},{name:'لام 5',max:1}],
     order:'لام 2 (3) ← لام 4 (3) ← لام 1 (3) ← لام 3 (2) ← فرسان (1) ← لام 5 (1)'},
-  SB:{title:'ساندي وبوليتو (SB)',breakAt:21,port:['سين'],
+  SB:{title:'ساندي وبوليتو',breakAt:21,port:['سين'],
     sectors:[{name:'سين 1',max:4},{name:'باء 1',max:3},{name:'سين',max:4},{name:'جيم 1',max:3},{name:'باء',max:4},{name:'جيم 2',max:3}],
     order:'سين 1 (4) ← باء 1 (3) ← سين (4) ← جيم 1 (3) ← باء (4) ← جيم 2 (3)'}
 };
@@ -164,7 +170,7 @@ function ask(title,fields,ok,cb){
 function closeModal(){$('modal').classList.remove('open');modalCb=null}
 
 /* ---------- المنطق ---------- */
-function fmt(z,raw){const t=raw.trim();if(!S[z].digits)return t;const m=t.match(/([A-Za-z]-?\d{3}|\d{3})/);return m?m[0]:t}
+function fmt(z,raw){const t=raw.trim();const m=t.match(/([A-Za-z]-?\d{3}|\d{3})/);return m?m[0]:t}
 function exists(z,code){const c=code.toLowerCase();return S[z].units.some(u=>u.code.toLowerCase()===c)}
 function compute(z){
   const s=S[z],d={};s.sectors.forEach(x=>d[x.name]=[]);const free=[];
@@ -263,7 +269,7 @@ function importUnits(z){
 function addUnit(z){
   const opts=[['AUTO','حسب الأولوية بالترتيب']];const d=compute(z);
   S[z].sectors.forEach(x=>opts.push([x.name,`تعيين مباشر في: ${x.name} (${d[x.name].length}/${x.max})`]));
-  ask(`إضافة وحدة إلى ${z}`,[{label:'كود الوحدة:',ph:'E-877'},{label:'طريقة التوزيع:',type:'select',options:opts}],'إضافة الوحدة',v=>{
+  ask(`إضافة وحدة`,[{label:'كود الوحدة:',ph:'E-877'},{label:'طريقة التوزيع:',type:'select',options:opts}],'إضافة الوحدة',v=>{
     if(!v[0].trim())return false;const c=fmt(z,v[0]);
     if(exists(z,c)){toast(`⚠️ الوحدة (${c}) مضافة بالفعل`);return false}
     snap(z);addU(z,c,v[1]==='AUTO'?null:v[1],false);render();
@@ -281,9 +287,9 @@ function addRole(z,role){
   });
 }
 function addSector(z){
-  ask('إضافة قطاع مخصص',[{label:'اسم القطاع:'},{label:'الحد الأقصى للوحدات:',value:'2'}],'إضافة',v=>{
+  ask('إضافة منطقة مخصص',[{label:'اسم المنطقة:'},{label:'الحد الأقصى للوحدات:',value:'2'}],'إضافة',v=>{
     const n=v[0].trim();if(!n)return false;
-    if(S[z].sectors.some(x=>x.name===n)){toast('⚠️ القطاع موجود بالفعل');return false}
+    if(S[z].sectors.some(x=>x.name===n)){toast('⚠️ المنطقة موجود بالفعل');return false}
     snap(z);S[z].sectors.push({name:n,max:Math.max(1,parseInt(v[1],10)||2)});render();
   });
 }
@@ -302,7 +308,7 @@ function setPin(z,code,sec,fromDrop){
 function moveUnit(z,code){
   const opts=[['AUTO','فك التثبيت (حسب الأولوية)']];
   S[z].sectors.forEach(x=>opts.push([x.name,x.name]));
-  ask(`نقل ${code}`,[{label:'القطاع الجديد:',type:'select',options:opts}],'نقل',v=>{setPin(z,code,v[0]==='AUTO'?null:v[0])});
+  ask(`نقل ${code}`,[{label:'المنطقة الجديد:',type:'select',options:opts}],'نقل',v=>{setPin(z,code,v[0]==='AUTO'?null:v[0])});
 }
 function unOut(z,c){S[z].out=S[z].out.filter(o=>o.code.toLowerCase()!==c.toLowerCase())}
 function addU(z,c,pin,w){unOut(z,c);S[z].units.push({code:c,pin:pin,w:!!w})}
@@ -367,26 +373,22 @@ function render(){
     <button class="add" data-act="addunit">➕ إضافة وحدة</button>
     <button class="success" data-act="distribute">🎲 توزيع</button>
     <button data-act="signoutp">🚪 تسجيل خروج</button>
-    <div class="dropdown" id="dd"><button data-act="dd">☰ القوائم ▾</button><div class="dmenu">
-      
-      <button class="ditem" data-act="digits">3 أرقام: ${s.digits?'مفعل':'معطل'}</button>
-      <button class="ditem" data-act="undo">↩️ تراجع</button>
-      
-      <button class="ditem" style="color:#f87171" data-act="reset">⚠️ تصفير ${z}</button></div></div>
+    <button data-act="undo">↩️ تراجع</button>
+    <button style="color:#f87171" data-act="reset">⚠️ تصفير</button>
   </div>
   <div class="roles-bar">${['قيادة','اشراف','مشرف','عمليات','نائب العمليات','بحث','ميناء','دعم'].map(r=>`<button data-act="role" data-r="${r}">➕ ${RL(r)}</button>`).join('')}</div>
   <div class="roles-list">${s.roles.map((r,i)=>`<div class="chip"><b>${esc(RL(r.role))}:</b> ${esc(r.code)}${r.did?' <i>🔔</i>':''}${r.to?` <i>← ${esc(r.to)}</i>`:''}<button class="x" data-act="signout" data-c="${esc(r.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmrole" data-i="${i}" title="حذف">✕</button></div>`).join('')}</div>
   ${wait.length?`<div class="pool"><b>⏳ بانتظار التوزيع (${wait.length}) — اضغط 🎲 توزيع</b>${wait.map(u=>`<div class="chip">${esc(u.code)}<button class="x" data-act="signout" data-c="${esc(u.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(u.code)}" title="حذف">✕</button></div>`).join('')}</div>`:''}
   <div class="sectors">${s.sectors.map((x,i)=>{const a=d[x.name]||[];
     return `<div class="sec ${a.length>=x.max?'full':a.length?'part':''}" data-sec="${esc(x.name)}"><div class="sh"><span>${i+1}. ${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
-    ${a.map(c=>{const u=s.units.find(q=>q.code===c);shown.add(z+'|'+c);return `<div class="unit ${was.has(z+'|'+c)?'':'new'}" draggable="true" data-code="${esc(c)}"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="move" data-c="${esc(c)}" title="نقل إلى قطاع">↔</button><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
+    ${a.map(c=>{const u=s.units.find(q=>q.code===c);shown.add(z+'|'+c);return `<div class="unit ${was.has(z+'|'+c)?'':'new'}" draggable="true" data-code="${esc(c)}"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="move" data-c="${esc(c)}" title="نقل إلى منطقة">↔</button><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
   ${s.out.length?`<div class="outl">🚪 سجل الخروج: ${s.out.map((e,i)=>`<div class="chip">${esc(e.code)} <i>${e.t}</i><button class="x" data-act="back" data-i="${i}" title="عودة">↩</button><button class="x" data-act="rmout" data-i="${i}" title="حذف نهائي">✕</button></div>`).join('')}</div>`:''}<div class="notice">• الأولوية بالترتيب: <strong>${cfg.order}</strong>.<br>
-  • التوزيع على جولات: وحدة واحدة لكل قطاع حسب الأولوية، ثم الجولة الثانية، وهكذا حتى اكتمال السعة.<br>
+  • التوزيع على جولات: وحدة واحدة لكل منطقة حسب الأولوية، ثم الجولة الثانية، وهكذا حتى اكتمال السعة.<br>
   • كل ضغطة على 🎲 توزيع تعطي توزيعاً عشوائياً مختلفاً عن السابق؛ وعند تسجيل خروج وحدة تتقدم البقية تلقائياً لملء مكانها حسب الترتيب.<br>
-  • يُكسر الحد الأقصى للقطاعات تلقائياً عند وصول الوحدات إلى <strong>${cfg.breakAt}</strong>؛ الفائض يُوزَّع دورياً بدءاً من الأعلى أولوية.</div>
+  • يُكسر الحد الأقصى للمناطق تلقائياً عند وصول الوحدات إلى <strong>${cfg.breakAt}</strong>؛ الفائض يُوزَّع دورياً بدءاً من الأعلى أولوية.</div>
   </div>
   <div class="say"><b>بعد إصدار التقرير يتم التحديث بالموجه على النحو التالي :</b><p>من نائب العمليات الى عموم الوحدات تم تحديث تقرير العمليات ويرجى من الجميع تغيير المسمى الميداني والتأكد من عدة الإسعافات الأولية بالإضافة الى الأكل والشرب خلال مدة أقصاها 5 دقائق</p></div>
-  <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ تقرير ${z}</button></div>`;
+  <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ التقرير</button></div>`;
   save();
 }
 const tm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -423,7 +425,6 @@ document.addEventListener('click',e=>{
     case 'signout':signOut(z,b.dataset.c);break;
     case 'back':returnIn(z,+b.dataset.i);break;
     case 'rmout':snap(z);S[z].out.splice(+b.dataset.i,1);render();break;
-    case 'digits':S[z].digits=!S[z].digits;render();break;
     case 'undo':undo(z);break;
     case 'addsector':addSector(z);break;
     case 'reset':reset(z);break;
@@ -457,6 +458,29 @@ document.addEventListener('change',e=>{
 setInterval(()=>{['LS','SB'].forEach(z=>S[z].seconds++);
   if(active){const t=$('timer');if(t)t.textContent=tm(S[active].seconds)}},1000);
 
+/* أذكار تتغير كل 10 ثوانٍ */
+const ADHKAR=shuf([
+  'سبحان الله','الحمد لله','لا إله إلا الله','الله أكبر','أستغفر الله',
+  'سبحان الله وبحمده، سبحان الله العظيم',
+  'لا حول ولا قوة إلا بالله',
+  'اللهم صلّ وسلّم على نبينا محمد',
+  'حسبي الله لا إله إلا هو عليه توكلت',
+  'لا إله إلا أنت سبحانك إني كنت من الظالمين',
+  'ربّ اغفر لي وتب عليّ',
+  'اللهم إني أسألك العفو والعافية',
+  'يا حيّ يا قيّوم برحمتك أستغيث',
+  'ربّ اشرح لي صدري ويسّر لي أمري',
+  'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار',
+  'اللهم ربّ الناس، أذهب البأس، اشفِ أنت الشافي',
+  'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير'
+].slice());
+let dIdx=0;
+function showDhikr(first){
+  const el=$('dhikrText');if(!el)return;
+  const set=()=>{el.textContent=ADHKAR[dIdx];dIdx=(dIdx+1)%ADHKAR.length;el.classList.remove('fade')};
+  if(first===true)set();else{el.classList.add('fade');setTimeout(set,500)}
+}
+showDhikr(true);setInterval(()=>showDhikr(),10000);
 /* تثبيت كبرنامج (PWA) */
 let deferredInstall=null;
 if(typeof window!=='undefined'){
