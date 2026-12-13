@@ -3,64 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7f1d1d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>بوليتو - تقرير نائب عمليات الهلال الأحمر</title>
 <meta name="claude:search" content="أداة لفرز وتوزيع وحدات الإسعاف الميدانية على القطاعات حسب الأولوية. يختار المستخدم منطقة واحدة (لوس سانتوس أو ساندي وبوليتو) ثم يستورد الوحدات ويضيف المناصب وينسخ التقرير. تشبه لوحات توزيع الوحدات في ألعاب لعب الأدوار.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--card2:#273549;--accent:#ef4444;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--text:#f8fafc;--muted:#94a3b8;--border:#334155;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+:root{color-scheme:dark;--bg:#0b1220;--card:#151f33;--card2:#1d2a42;--line:#2a3a57;--text:#f1f5f9;--muted:#8fa3bf;--red:#ef4444;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--teal:#14b8a6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;font-family:'Tajawal','Segoe UI',Tahoma,sans-serif}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--text);padding:16px}
-header{text-align:center;margin-bottom:16px;padding:14px;background:var(--card);border-radius:14px;border:1px solid var(--border)}
-header h1{margin:0 0 6px;font-size:1.5rem}header p{margin:0;color:var(--muted);font-size:.9rem}
-.tabs{display:flex;gap:10px;margin-bottom:16px}
-.tab{flex:1;padding:14px;font-size:1.05rem;font-weight:bold;border-radius:12px;background:var(--card);border:2px solid var(--border)}
-.tab.on{border-color:var(--blue);background:#1d3a6b}
-.tab small{display:block;color:var(--muted);font-weight:normal;font-size:.78rem;margin-top:3px}
-.hint{text-align:center;color:var(--muted);padding:40px 16px;background:var(--card);border:1px dashed var(--border);border-radius:14px}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:900px;margin:0 auto}
-.ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
-.pt{font-size:1.25rem;font-weight:bold}
+body{margin:0;background:radial-gradient(1000px 420px at 50% -140px,#3a1220 0,transparent 65%),var(--bg);color:var(--text);padding:16px 14px 96px;line-height:1.55}
+header{max-width:900px;margin:0 auto 16px;text-align:center;padding:18px 14px;background:linear-gradient(135deg,#7f1d1d,#1e293b 75%);border-radius:18px;border:1px solid #7f1d1d;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+header h1{margin:0 0 4px;font-size:1.45rem;font-weight:800}
+header p{margin:0;color:#fecaca;font-size:.88rem;opacity:.85}
+.tabs{display:flex;gap:10px;max-width:900px;margin:0 auto 16px}
+.tab{flex:1;padding:14px 10px;font-size:1.02rem;font-weight:800;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.tab small{display:block;color:var(--muted);font-weight:500;font-size:.76rem}
+.tab.on{border-color:var(--red);background:linear-gradient(180deg,#3b1219,var(--card));box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+.hint{max-width:900px;margin:0 auto;text-align:center;color:var(--muted);padding:44px 16px;background:var(--card);border:2px dashed var(--line);border-radius:16px}
+.panel{max-width:900px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.ph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.pt{font-size:1.2rem;font-weight:800}
 .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.badge{background:var(--card2);padding:5px 10px;border-radius:8px;font-size:.88rem;border:1px solid var(--border)}
+.badge{background:var(--card2);padding:5px 10px;border-radius:999px;font-size:.85rem;border:1px solid var(--line)}
 .badge.warn{background:#7c2d12;border-color:var(--amber);color:#fde68a}
-button{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:.86rem;transition:.15s}
-button:hover{background:#334155}
+.badge button{min-height:0}
+button{font:inherit;font-size:.9rem;background:var(--card2);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:10px;cursor:pointer;transition:.15s;min-height:40px}
+button:hover{background:#27385a;transform:translateY(-1px)}
+button:active{transform:none}
 button.primary{background:var(--blue);border-color:var(--blue)}button.primary:hover{background:#2563eb}
-button.add{background:#0d9488;border-color:#0d9488;font-weight:bold}button.add:hover{background:#0f766e}
-button.success{background:var(--green);border-color:var(--green);color:#052e16;font-weight:bold}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button.add{background:#0f766e;border-color:var(--teal)}button.add:hover{background:#0d9488}
+button.success{background:linear-gradient(180deg,#34d399,var(--green));border-color:var(--green);color:#052e16;font-weight:800}
+button.success:hover{background:#34d399}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .dropdown{position:relative;display:inline-block}
-.dmenu{display:none;position:absolute;top:110%;right:0;background:#0f172a;border:1px solid var(--border);border-radius:10px;min-width:195px;padding:6px;z-index:30;box-shadow:0 10px 25px rgba(0,0,0,.45)}
+.dmenu{display:none;position:absolute;top:110%;right:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;min-width:200px;padding:6px;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .dropdown.open .dmenu{display:block}
-.ditem{width:100%;text-align:right;background:transparent;border:none;display:block}
-.ditem:hover{background:var(--card2)}
-.roles-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--border)}
+.ditem{width:100%;text-align:right;background:transparent;border:none;display:block;min-height:38px}
+.ditem:hover{background:var(--card2);transform:none}
+.roles-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:12px;background:rgba(11,18,32,.6);border-radius:12px}
+.roles-bar::before{content:'إضافة منصب';width:100%;font-size:.78rem;color:var(--muted)}
+.roles-bar button{border-radius:999px;padding:6px 12px;min-height:34px;font-size:.84rem}
 .roles-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chip{background:#0f172a;border:1px solid var(--border);padding:4px 9px;border-radius:6px;font-size:.82rem;display:flex;align-items:center;gap:6px}
+.chip{background:#0b1220;border:1px solid var(--line);padding:5px 10px;border-radius:999px;font-size:.84rem;display:flex;align-items:center;gap:6px}
 .chip b{color:var(--amber)}.chip i{color:var(--muted);font-style:normal}
-.x{padding:0 5px;background:transparent;border:none;color:#f87171}
-.sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
-.sec{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px}
-.sh{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:6px;font-size:.92rem}
-.cap{font-size:.75rem;color:var(--muted);background:var(--bg);padding:2px 6px;border-radius:5px}
+.x{padding:0 5px;background:transparent;border:none;min-height:0;color:#f87171}
+.x:hover{background:transparent;transform:scale(1.2)}
+.sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sec{background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:12px;padding:10px;min-height:84px}
+.sec.part{border-top-color:var(--amber)}.sec.full{border-top-color:var(--green)}
+.sh{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:6px;font-size:.92rem}
+.cap{font-size:.75rem;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:999px}
 .cap.over{color:#fecaca;background:#7f1d1d}
-.unit{background:var(--bg);padding:4px 8px;border-radius:6px;font-size:.83rem;margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+.unit{background:var(--bg);padding:5px 8px;border-radius:8px;font-size:.86rem;margin-top:5px;display:flex;justify-content:space-between;align-items:center}
 .pin{color:var(--amber);font-size:.7rem;margin-inline-start:4px}
-.pool{background:#0f172a;border:1px dashed var(--amber);border-radius:10px;padding:10px;margin-bottom:12px}.pool>b{display:block;margin-bottom:6px;color:var(--amber);font-size:.88rem}
-.pool .chip,.outl .chip{display:inline-flex;margin:2px}.outl{margin-top:12px;font-size:.85rem;color:var(--muted)}
-.notice{margin-top:12px;font-size:.8rem;color:var(--muted);background:rgba(15,23,42,.6);padding:8px 10px;border-radius:8px;line-height:1.7}
-.foot{margin-top:18px;text-align:center}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:50}
+.pool{background:#0b1220;border:1px dashed var(--amber);border-radius:12px;padding:10px;margin-bottom:12px}
+.pool>b{display:block;margin-bottom:6px;color:var(--amber);font-size:.88rem}
+.pool .chip,.outl .chip{display:inline-flex;margin:2px}
+.outl{margin-top:14px;font-size:.85rem;color:var(--muted)}
+.notice{margin-top:14px;font-size:.78rem;color:var(--muted);background:rgba(11,18,32,.6);padding:10px 12px;border-radius:10px;line-height:1.8}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:20;text-align:center;pointer-events:none;padding:22px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,var(--bg) 55%,transparent)}
+.foot button{pointer-events:auto;width:min(440px,100%);padding:13px;font-size:1.05rem;box-shadow:0 6px 22px rgba(16,185,129,.35)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);align-items:center;justify-content:center;z-index:50}
 .modal.open{display:flex}
-.mbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;width:92%;max-width:480px}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;width:92%;max-width:480px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .mbox label{display:block;font-size:.85rem;color:var(--muted);margin-top:8px}
-textarea,input[type=text],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;margin:6px 0;font-size:.95rem}
+textarea,input[type=text],select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font-size:.95rem}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
 textarea{height:160px;resize:vertical}
-#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0b1220;border:1px solid var(--border);padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:90%;text-align:center}
+#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0b1220;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:90%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,.15)}50%{box-shadow:0 0 0 7px rgba(239,68,68,.28)}}
+@keyframes pulseWarn{0%,100%{opacity:1}50%{opacity:.65}}
+@keyframes slideIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes breathe{0%,100%{box-shadow:0 6px 22px rgba(16,185,129,.3)}50%{box-shadow:0 6px 30px rgba(16,185,129,.6)}}
+header{animation:fadeUp .5s ease both}
+.tabs{animation:fadeUp .5s .08s ease both}
+.panel.enter{animation:fadeUp .4s ease both}
+.tab{transition:transform .2s,border-color .3s,background .3s}
+.tab:hover{transform:translateY(-2px)}
+.tab.on{animation:glow 2.6s ease-in-out infinite}
+.sec{transition:transform .2s,box-shadow .2s,border-color .3s}
+.sec:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.unit{transition:background .2s}.unit:hover{background:#16213a}
+.unit.new{animation:pop .35s ease both}
+.chip{transition:transform .2s,border-color .2s}.chip:hover{transform:translateY(-1px);border-color:var(--amber)}
+.cap{transition:background .3s,color .3s}
+.badge.warn{animation:pulseWarn 1.6s ease-in-out infinite}
+button:active{transform:scale(.95)}
+.foot button{animation:breathe 2.8s ease-in-out infinite}
+.modal.open{animation:fadeIn .2s ease}.modal.open .mbox{animation:zoomIn .25s ease}
+.dropdown.open .dmenu{animation:fadeUp .18s ease}
+#toast{animation:slideIn .25s ease}
+.say{max-width:900px;margin:16px auto 0;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-right:5px solid var(--amber);border-radius:14px}
+.say b{display:block;font-size:1.08rem;margin-bottom:6px}
+.say p{margin:0;color:var(--amber);font-size:1rem;line-height:1.9}
+
+.quick{margin:0 0 12px;border-radius:12px;padding:12px;border:1px dashed var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.stats b{display:block;font-size:1.25rem}.stats span{font-size:.74rem;color:var(--muted)}
+.unit[draggable]{cursor:grab}.unit.drag{opacity:.4}
+.sec.dropover{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.25);transform:scale(1.02)}
+@media(max-width:560px){.panel{padding:14px}.controls button{flex:1 1 45%}.sectors{grid-template-columns:repeat(2,1fr)}header h1{font-size:1.2rem}}
 </style>
 </head>
 <body>
-<header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p></header>
+<header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p><button id="installBtn" class="primary" hidden style="margin-top:10px">⬇️ تثبيت كبرنامج على الكمبيوتر</button></header>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 
@@ -86,7 +140,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=z=>({report:1,digits:true,roles:[],units:[],out:[],hist:[],seconds:0,sectors:JSON.parse(JSON.stringify(ZONES[z].sectors))});
 const S={LS:fresh('LS'),SB:fresh('SB')};
-let active=null,modalCb=null,tt;
+let active=null,modalCb=null,tt,shown=new Set(),pickAnim=false;
 
 /* ---------- حفظ واسترجاع ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify({active,S}))}catch(e){}}
@@ -237,6 +291,19 @@ function removeRole(z,i){snap(z);const r=S[z].roles.splice(i,1)[0];
   if(r.role==='ميناء')S[z].units=S[z].units.filter(u=>u.code!==r.code);render()}
 function removeUnit(z,code){snap(z);S[z].units=S[z].units.filter(u=>u.code!==code);
   S[z].roles=S[z].roles.filter(r=>!(r.role==='ميناء'&&r.code===code));render()}
+function setPin(z,code,sec,fromDrop){
+  const s=S[z],u=s.units.find(x=>x.code===code);if(!u)return;
+  if(fromDrop&&sectorMap(compute(z))[code]===sec)return;
+  snap(z);u.pin=sec;u.w=false;
+  if(sec)s.roles.forEach(r=>{if(r.role==='ميناء'&&r.code===code)r.to=sec});
+  render();
+  toast(sec?`📌 نُقلت ${code} إلى ${sec}`:`↩ ${code} رجعت للتوزيع حسب الأولوية`);
+}
+function moveUnit(z,code){
+  const opts=[['AUTO','فك التثبيت (حسب الأولوية)']];
+  S[z].sectors.forEach(x=>opts.push([x.name,x.name]));
+  ask(`نقل ${code}`,[{label:'القطاع الجديد:',type:'select',options:opts}],'نقل',v=>{setPin(z,code,v[0]==='AUTO'?null:v[0])});
+}
 function unOut(z,c){S[z].out=S[z].out.filter(o=>o.code.toLowerCase()!==c.toLowerCase())}
 function addU(z,c,pin,w){unOut(z,c);S[z].units.push({code:c,pin:pin,w:!!w})}
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -258,11 +325,11 @@ function distribute(z){
 function placeWaiting(z){const s=S[z];if(!s.units.some(u=>u.w))return toast('لا يوجد منتظرون');snap(z);s.units.forEach(u=>u.w=false);render()}
 function signOut(z,raw){
   const s=S[z],c=raw.trim().toLowerCase();
-  const u=s.units.find(x=>x.code.toLowerCase()===c),ri=s.roles.findIndex(r=>r.code.toLowerCase()===c);
+  const u=s.units.find(x=>x.code.toLowerCase()===c),rs=s.roles.filter(r=>r.code.toLowerCase()===c),ri=rs.length-1;
   if(!u&&ri<0)return false;
   snap(z);
-  const e={code:u?u.code:s.roles[ri].code,u:u||null,r:ri>=0?s.roles[ri]:null,t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
-  s.units=s.units.filter(x=>x!==u);if(ri>=0)s.roles.splice(ri,1);
+  const e={code:u?u.code:rs[0].code,u:u||null,r:rs.length?rs:null,t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  s.units=s.units.filter(x=>x!==u);s.roles=s.roles.filter(r=>!rs.includes(r));
   s.out.push(e);render();return true;
 }
 function signOutPrompt(z){
@@ -276,7 +343,7 @@ function returnIn(z,i){
   const s=S[z],e=s.out[i];if(!e)return;
   if(exists(z,e.code)){s.out.splice(i,1);toast('الكود موجود بالفعل');render();return}
   snap(z);s.out.splice(i,1);
-  if(e.r)s.roles.push(e.r);
+  [].concat(e.r||[]).forEach(r=>s.roles.push(r));
   if(e.u)s.units.push({code:e.u.code,pin:e.u.pin||null,w:false});
   render();
 }
@@ -288,10 +355,13 @@ function render(){
   const app=$('app');
   if(!active){app.innerHTML='<div class="hint">اختر المنطقة التي تريد العمل عليها: لوس سانتوس أو ساندي وبوليتو</div>';save();return}
   const z=active,s=S[z],cfg=ZONES[z],d=compute(z),wait=s.units.filter(u=>u.w),broke=s.units.length>=cfg.breakAt;
-  app.innerHTML=`<div class="panel">
+  const was=shown;shown=new Set();const enter=pickAnim;pickAnim=false;
+  app.innerHTML=`<div class="panel ${enter?'enter':''}">
   <div class="ph"><div class="pt">${cfg.title}</div><div class="meta">
     ${broke?`<span class="badge warn">⚠️ تم كسر الحد (${s.units.length}/${cfg.breakAt})</span>`:`<span class="badge">الوحدات: ${s.units.length}/${cfg.breakAt}</span>`}
     <span class="badge">رقم التقرير: <input type="number" min="1" id="rep" value="${s.report}" style="width:70px;padding:2px 6px;margin:0;display:inline-block;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px"> <button style="padding:1px 6px" data-act="inc">+</button></span></div></div>
+  <div class="stats"><div><b>${s.units.length}</b><span>وحدات</span></div><div><b>${s.sectors.reduce((n,x)=>n+Math.max(0,x.max-(d[x.name]||[]).length),0)}</b><span>أماكن شاغرة</span></div><div><b>${s.roles.length}</b><span>مناصب</span></div><div><b>${s.out.length}</b><span>خرجوا</span></div></div>
+  <input type="text" id="quick" class="quick" placeholder="⚡ إضافة سريعة: اكتب كود الوحدة (أو عدة أكواد بمسافة) ثم Enter" autocomplete="off">
   <div class="controls">
     <button class="primary" data-act="import">📥 لصق التقرير السابق</button>
     <button class="add" data-act="addunit">➕ إضافة وحدة</button>
@@ -305,16 +375,17 @@ function render(){
       <button class="ditem" style="color:#f87171" data-act="reset">⚠️ تصفير ${z}</button></div></div>
   </div>
   <div class="roles-bar">${['قيادة','اشراف','مشرف','عمليات','نائب العمليات','بحث','ميناء','دعم'].map(r=>`<button data-act="role" data-r="${r}">➕ ${RL(r)}</button>`).join('')}</div>
-  <div class="roles-list">${s.roles.map((r,i)=>`<div class="chip"><b>${esc(RL(r.role))}:</b> ${esc(r.code)}${r.did?' <i>🔔</i>':''}${r.to?` <i>← ${esc(r.to)}</i>`:''}<button class="x" data-act="rmrole" data-i="${i}">✕</button></div>`).join('')}</div>
+  <div class="roles-list">${s.roles.map((r,i)=>`<div class="chip"><b>${esc(RL(r.role))}:</b> ${esc(r.code)}${r.did?' <i>🔔</i>':''}${r.to?` <i>← ${esc(r.to)}</i>`:''}<button class="x" data-act="signout" data-c="${esc(r.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmrole" data-i="${i}" title="حذف">✕</button></div>`).join('')}</div>
   ${wait.length?`<div class="pool"><b>⏳ بانتظار التوزيع (${wait.length}) — اضغط 🎲 توزيع</b>${wait.map(u=>`<div class="chip">${esc(u.code)}<button class="x" data-act="signout" data-c="${esc(u.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(u.code)}" title="حذف">✕</button></div>`).join('')}</div>`:''}
   <div class="sectors">${s.sectors.map((x,i)=>{const a=d[x.name]||[];
-    return `<div class="sec"><div class="sh"><span>${i+1}. ${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
-    ${a.map(c=>{const u=s.units.find(q=>q.code===c);return `<div class="unit"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
+    return `<div class="sec ${a.length>=x.max?'full':a.length?'part':''}" data-sec="${esc(x.name)}"><div class="sh"><span>${i+1}. ${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
+    ${a.map(c=>{const u=s.units.find(q=>q.code===c);shown.add(z+'|'+c);return `<div class="unit ${was.has(z+'|'+c)?'':'new'}" draggable="true" data-code="${esc(c)}"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="move" data-c="${esc(c)}" title="نقل إلى قطاع">↔</button><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
   ${s.out.length?`<div class="outl">🚪 سجل الخروج: ${s.out.map((e,i)=>`<div class="chip">${esc(e.code)} <i>${e.t}</i><button class="x" data-act="back" data-i="${i}" title="عودة">↩</button><button class="x" data-act="rmout" data-i="${i}" title="حذف نهائي">✕</button></div>`).join('')}</div>`:''}<div class="notice">• الأولوية بالترتيب: <strong>${cfg.order}</strong>.<br>
   • التوزيع على جولات: وحدة واحدة لكل قطاع حسب الأولوية، ثم الجولة الثانية، وهكذا حتى اكتمال السعة.<br>
   • كل ضغطة على 🎲 توزيع تعطي توزيعاً عشوائياً مختلفاً عن السابق؛ وعند تسجيل خروج وحدة تتقدم البقية تلقائياً لملء مكانها حسب الترتيب.<br>
   • يُكسر الحد الأقصى للقطاعات تلقائياً عند وصول الوحدات إلى <strong>${cfg.breakAt}</strong>؛ الفائض يُوزَّع دورياً بدءاً من الأعلى أولوية.</div>
   </div>
+  <div class="say"><b>بعد إصدار التقرير يتم التحديث بالموجه على النحو التالي :</b><p>من نائب العمليات الى عموم الوحدات تم تحديث تقرير العمليات ويرجى من الجميع تغيير المسمى الميداني والتأكد من عدة الإسعافات الأولية بالإضافة الى الأكل والشرب خلال مدة أقصاها 5 دقائق</p></div>
   <div class="foot"><button class="success" style="padding:12px 28px;font-size:1rem" data-act="copy">📋 نسخ تقرير ${z}</button></div>`;
   save();
 }
@@ -340,7 +411,7 @@ document.addEventListener('click',e=>{
   if(a==='dd'){e.stopPropagation();$('dd').classList.toggle('open');return}
   document.querySelectorAll('.dropdown').forEach(x=>x.classList.remove('open'));
   switch(a){
-    case 'pick':active=b.dataset.z;render();break;
+    case 'pick':if(active!==b.dataset.z)pickAnim=true;active=b.dataset.z;render();break;
     case 'mok':modalCb&&modalCb();break;
     case 'mcancel':closeModal();break;
     case 'inc':S[z].report++;render();break;
@@ -360,11 +431,25 @@ document.addEventListener('click',e=>{
     case 'rmrole':removeRole(z,+b.dataset.i);break;
     case 'rmunit':removeUnit(z,b.dataset.c);break;
     case 'copy':copyReport();break;
+    case 'move':moveUnit(z,b.dataset.c);break;
   }
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('#modal input')&&modalCb)modalCb();
   if(e.key==='Escape')closeModal();
+});
+/* سحب وإفلات */
+document.addEventListener('dragstart',e=>{const u=e.target.closest&&e.target.closest('.unit[data-code]');if(u){e.dataTransfer.setData('text/plain',u.dataset.code);e.dataTransfer.effectAllowed='move';u.classList.add('drag')}});
+document.addEventListener('dragend',()=>document.querySelectorAll('.drag,.dropover').forEach(x=>x.classList.remove('drag','dropover')));
+document.addEventListener('dragover',e=>{const s=e.target.closest&&e.target.closest('.sec[data-sec]');if(s){e.preventDefault();document.querySelectorAll('.dropover').forEach(x=>{if(x!==s)x.classList.remove('dropover')});s.classList.add('dropover')}});
+document.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('.sec[data-sec]');if(!s||!active)return;e.preventDefault();const c=e.dataTransfer.getData('text/plain');if(c)setPin(active,c,s.dataset.sec,true)});
+/* إضافة سريعة */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.id!=='quick'||!active)return;
+  const z=active,add=[],dup=[];
+  e.target.value.split(/[\s,،]+/).filter(Boolean).map(x=>fmt(z,x)).forEach(c=>{(exists(z,c)||add.some(a=>a.toLowerCase()===c.toLowerCase()))?dup.push(c):add.push(c)});
+  if(add.length){snap(z);add.forEach(c=>addU(z,c,null,false));render();const q=$('quick');if(q)q.focus()}
+  if(dup.length)toast('⚠️ مكرر: '+dup.join(' ، '));
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='rep'&&active){const n=parseInt(e.target.value,10);S[active].report=n>0?n:1;render()}
@@ -372,7 +457,21 @@ document.addEventListener('change',e=>{
 setInterval(()=>{['LS','SB'].forEach(z=>S[z].seconds++);
   if(active){const t=$('timer');if(t)t.textContent=tm(S[active].seconds)}},1000);
 
-load();render();
+/* تثبيت كبرنامج (PWA) */
+let deferredInstall=null;
+if(typeof window!=='undefined'){
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false});
+  window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('✅ تم التثبيت بنجاح')});
+  $('installBtn').addEventListener('click',async()=>{
+    if(!deferredInstall)return;deferredInstall.prompt();
+    try{await deferredInstall.userChoice}catch(e){}
+    deferredInstall=null;$('installBtn').hidden=true;
+  });
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
+  }
+}
+pickAnim=true;load();render();
 </script>
 </body>
 </html>
