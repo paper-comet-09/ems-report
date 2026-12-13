@@ -99,7 +99,7 @@
         </div>
         <div class="field">
           <label for="reportNumber">رقم التقرير (يدوي)</label>
-          <input id="reportNumber" type="text" value="6" />
+          <input id="reportNumber" type="text" value="1" />
         </div>
       </div>
 
@@ -123,7 +123,7 @@
               <option value="الأحد">الأحد</option>
               <option value="الإثنين">الإثنين</option>
               <option value="الثلاثاء">الثلاثاء</option>
-              <option value="الأربعاء" selected>الأربعاء</option>
+              <option value="الأربعاء">الأربعاء</option>
               <option value="الخميس">الخميس</option>
               <option value="الجمعة">الجمعة</option>
               <option value="السبت">السبت</option>
@@ -131,7 +131,7 @@
           </div>
           <div class="field">
             <label for="manualDate">التاريخ (YYYY/MM/DD)</label>
-            <input id="manualDate" type="text" value="2026/12/09" placeholder="2026/12/09" />
+            <input id="manualDate" type="text" value="2026/12/13" placeholder="2026/12/13" />
           </div>
         </div>
         <div class="field">
@@ -147,33 +147,33 @@
         </div>
         <div class="field">
           <label>اشراف عام</label>
-          <input id="u_supervision" type="text" value="E-014" />
+          <input id="u_supervision" type="text" value="E-000" />
         </div>
       </div>
 
       <div class="row">
         <div class="field">
           <label>مشرف ميداني</label>
-          <input id="u_fieldSupervisor" type="text" value="@v62." />
+          <input id="u_fieldSupervisor" type="text" value="E-000" />
         </div>
         <div class="field">
           <label>العمليات</label>
-          <input id="u_ops" type="text" value="E-888 | @rayan15f" />
+          <input id="u_ops" type="text" value="E-000" />
         </div>
       </div>
 
       <div class="field">
         <label>نائب العمليات</label>
-        <input id="u_deputyOps" type="text" value="E-877 | <@937105755067285556>" />
+        <input id="u_deputyOps" type="text" value="E-000" />
       </div>
 
       <div class="row">
         <div class="field"><label>لام 1</label><input id="u_lam1" type="text" value="E-000" /></div>
-        <div class="field"><label>لام 2</label><input id="u_lam2" type="text" value="E-877" /></div>
+        <div class="field"><label>لام 2</label><input id="u_lam2" type="text" value="E-000" /></div>
       </div>
 
       <div class="row">
-        <div class="field"><label>لام 3</label><input id="u_lam3" type="text" value="E-888" /></div>
+        <div class="field"><label>لام 3</label><input id="u_lam3" type="text" value="E-000" /></div>
         <div class="field"><label>لام 4</label><input id="u_lam4" type="text" value="E-000" /></div>
       </div>
 
@@ -194,9 +194,7 @@
 
       <div class="field">
         <label>تسجيل خروج (كل كود في سطر)</label>
-        <textarea id="u_signout" rows="3">E-065
-E-037
-E-873</textarea>
+        <textarea id="u_signout" rows="3">E-000</textarea>
         <div class="hint">اكتب كل رمز في سطر جديد ليظهر بنفس الترتيب.</div>
       </div>
     </div>
@@ -264,46 +262,46 @@ E-873</textarea>
       const report = `تم تحديث تقرير عمليات  ( ${sector} ) رقم ( ${reportNum} )  في تمام الساعه  (${timeText} )  في يوم ( ${dayText} ) التاريخ ${dateText}
 
 القيادة :
-${document.getElementById("u_leadership").value.trim()}
+${document.getElementById("u_leadership").value.trim() || "E-000"}
 
 اشراف عام :
-${document.getElementById("u_supervision").value.trim()}
+${document.getElementById("u_supervision").value.trim() || "E-000"}
 
 مشرف ميداني :  
-${document.getElementById("u_fieldSupervisor").value.trim()} 
+${document.getElementById("u_fieldSupervisor").value.trim() || "E-000"} 
 
 العمليات :
-${document.getElementById("u_ops").value.trim()} 
+${document.getElementById("u_ops").value.trim() || "E-000"} 
 
 نائب العمليات :
-${document.getElementById("u_deputyOps").value.trim()} 
+${document.getElementById("u_deputyOps").value.trim() || "E-000"} 
 
 لام 1 :
-${document.getElementById("u_lam1").value.trim()}
+${document.getElementById("u_lam1").value.trim() || "E-000"}
 
 لام 2 :
-${document.getElementById("u_lam2").value.trim()}
+${document.getElementById("u_lam2").value.trim() || "E-000"}
 
 لام 3 :
-${document.getElementById("u_lam3").value.trim()}
+${document.getElementById("u_lam3").value.trim() || "E-000"}
 
 لام 4 :
-${document.getElementById("u_lam4").value.trim()}
+${document.getElementById("u_lam4").value.trim() || "E-000"}
 
 لام 5 :
-${document.getElementById("u_lam5").value.trim()}
+${document.getElementById("u_lam5").value.trim() || "E-000"}
 
 فرسان :
-${document.getElementById("u_fursan").value.trim()}
+${document.getElementById("u_fursan").value.trim() || "E-000"}
 
 دعم :
-${document.getElementById("u_support").value.trim()}
+${document.getElementById("u_support").value.trim() || "E-000"}
 
 الميناء :
-${document.getElementById("u_port").value.trim()}
+${document.getElementById("u_port").value.trim() || "E-000"}
 
 وحدات البحث و الانقاذ :
-${document.getElementById("u_sar").value.trim()}
+${document.getElementById("u_sar").value.trim() || "E-000"}
 
 تسجيل خروج :
 ${signoutLines || "E-000"}`;
