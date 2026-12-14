@@ -151,6 +151,8 @@ button[data-act=distribute]:hover{animation:wiggle .5s ease}
 .pr{display:flex;justify-content:space-between;background:var(--bg);padding:4px 8px;border-radius:8px;transition:background .3s}
 .pr.now{background:#3a2a0a;outline:1px solid var(--amber)}
 .prayer select{width:100%;margin:4px 0;padding:6px;font-size:.85rem}
+.plab{font-size:.7rem;color:var(--muted);text-align:right;margin-top:6px}
+.prm{color:var(--muted);font-size:.7rem;margin:2px 0 6px}
 .pro{display:block;margin:4px 0;color:var(--muted);font-size:.78rem}
 .pro input[type=number]{width:52px;padding:2px 4px;margin:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
 .prb{display:flex;gap:6px;justify-content:center;margin-top:6px}.prb button{min-height:30px;padding:3px 8px;font-size:.78rem}
@@ -161,9 +163,11 @@ button[data-act=distribute]:hover{animation:wiggle .5s ease}
 <body>
 <header><h1>بوليتو - تقرير نائب عمليات الهلال الأحمر</h1><p>نظام فرز وتوزيع الوحدات الميدانية حسب الأولويات المعتمدة</p><button id="installBtn" class="primary" hidden style="margin-top:10px">⬇️ تثبيت كبرنامج على الكمبيوتر</button><div class="hbtns"><button id="soundBtn" title="تشغيل/إيقاف الأصوات">🔊</button><button id="bellTest" title="تجربة الجرس">🔔</button></div></header>
 <aside class="dhikr"><small>🤍 ذِكر</small><div id="dhikrText"></div></aside>
-<aside class="prayer"><small>🕌 مواقيت الصلاة · بتوقيت السعودية</small>
+<aside class="prayer"><small>🕌 مواقيت الصلاة</small>
 <div id="prNext" class="prn"></div><div id="prList" class="prl"></div>
-<select id="prCity"></select>
+<div class="plab">الدولة</div><select id="prCountry"></select>
+<div class="plab">المدينة / البلدة</div><select id="prCity"></select>
+<div class="prm" id="prM"></div>
 <label class="pro"><input type="checkbox" id="prOn"> صوت عند الأذان</label>
 <label class="pro">تعديل <input type="number" id="prAdj" min="-15" max="15" value="0"> دقيقة</label>
 <div class="prb"><button id="prTest">▶ تجربة</button><button id="prStop" hidden>⏹ إيقاف</button></div></aside>
@@ -301,11 +305,13 @@ function parseReport(z,text){
   });
   const mm=(h||'').match(/رقم\s*\(\s*(\d+)\s*\)/);
   if(mm)s.report=(+mm[1])+1;
+  const tm=(h||'').match(/الساع[هة]\s*\(\s*(\d{1,2}):(\d{2})\s*([صم])?\s*\)/);
+  if(tm){let hh=+tm[1];if(tm[3]==='ص')hh=hh%12;else if(tm[3]==='م')hh=hh%12+12;if(hh<=23&&+tm[2]<=59){s.last=String(hh).padStart(2,'0')+':'+tm[2];s.rungFor=0}}
   render();return true;
 }
 function importUnits(z){
   ask('لصق التقرير السابق',[{label:'الصق التقرير السابق (أو قائمة وحدات، كل وحدة في سطر):',type:'textarea',ph:'E-101\nE-205\nE-312'}],'إضافة',v=>{
-    if(/تقرير/.test(v[0])||/^.+\s*:\s*$/m.test(v[0])){const r=parseReport(z,v[0]);if(r===false)return false;if(r===true){toast('✅ تم تحميل التقرير السابق');return}}
+    if(/تقرير/.test(v[0])||/^.+\s*:\s*$/m.test(v[0])){const r=parseReport(z,v[0]);if(r===false)return false;if(r===true){toast('✅ تم تحميل التقرير السابق'+(S[z].last?' · وقت آخر تقرير '+S[z].last:''));return}}
     const seen=[],dups=[];
     v[0].split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>fmt(z,l)).forEach(c=>{
       if(exists(z,c)||seen.some(u=>u.toLowerCase()===c.toLowerCase()))dups.push(c);else seen.push(c)});
@@ -414,8 +420,8 @@ function render(){
   app.innerHTML=`<div class="panel ${enter?'enter':''}">
   <div class="ph"><div class="pt">${cfg.title}</div><div class="meta">
     ${broke?`<span class="badge warn">⚠️ تم كسر الحد (${s.units.length}/${cfg.breakAt})</span>`:`<span class="badge">الوحدات: ${s.units.length}/${cfg.breakAt}</span>`}
-    <span class="badge">⏭️ التالي: ${nextArea(z)||'—'}</span>
-    <span class="badge">رقم التقرير: <input type="number" min="1" id="rep" value="${s.report}" style="width:70px;padding:2px 6px;margin:0;display:inline-block;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px"> <button style="padding:1px 6px" data-act="inc">+</button></span></div></div>
+    <span class="badge">⏭️ الوحدة التالية يجب أن تكون: ${nextArea(z)||'—'}</span>
+    <span class="badge">رقم التقرير: <input type="number" min="1" id="rep" value="${s.report}" style="width:70px;padding:2px 6px;margin:0;display:inline-block;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px"></span></div></div>
   <div class="stats"><div><b>${s.units.length}</b><span>وحدات</span></div><div><b>${s.sectors.reduce((n,x)=>n+Math.max(0,x.max-(d[x.name]||[]).length),0)}</b><span>أماكن شاغرة</span></div><div><b>${s.roles.length}</b><span>مناصب</span></div><div><b>${s.out.length}</b><span>خرجوا</span></div></div>
   <div class="rtimer" id="rtimer"><b>🕒 وقت آخر تقرير <small>(بتوقيت السعودية)</small></b>
     <input type="text" id="lastT" inputmode="numeric" maxlength="5" placeholder="19:30" value="${s.last||''}"><button data-act="nowT">الآن</button>
@@ -554,25 +560,59 @@ document.addEventListener('change',e=>{
   if(e.target.id==='lastT'){const n=normHM(e.target.value);if(n===null){toast('⚠️ اكتب الوقت بنظام 24 ساعة، مثل 19:30');e.target.value=s.last||'';return}s.last=n;e.target.value=n;s.rungFor=0;try{document.title=ORIG_TITLE}catch(x){}save();tickTimer()}
   if(e.target.id==='everyT'){s.every=Math.min(240,Math.max(1,parseInt(e.target.value,10)||30));s.rungFor=0;save();tickTimer()}
 });
-/* ===== مواقيت الصلاة (بتوقيت السعودية) ===== */
-const CITIES={'الرياض':[24.7136,46.6753],'مكة المكرمة':[21.3891,39.8579],'المدينة المنورة':[24.5247,39.5692],'جدة':[21.4858,39.1925],'الدمام':[26.4207,50.0888],'الطائف':[21.2703,40.4158],'أبها':[18.2164,42.5053],'تبوك':[28.3838,36.5550],'بريدة':[26.3260,43.9750],'حائل':[27.5114,41.7208],'جازان':[16.8892,42.5611],'نجران':[17.4917,44.1322]};
+/* ===== مواقيت الصلاة (الدول العربية) ===== */
+const MTH={UQ:{n:'أم القرى',f:18.5,im:90,imr:120},EGY:{n:'الهيئة المصرية',f:19.5,ia:17.5},MWL:{n:'رابطة العالم الإسلامي',f:18,ia:17},KWT:{n:'الكويت',f:18,ia:17.5},QAT:{n:'قطر',f:18,im:90},UAE:{n:'الإمارات',f:18.2,ia:18.2},JOR:{n:'الأردن',f:18,ia:18},MOR:{n:'المغرب',f:19,ia:17},ALG:{n:'الجزائر',f:18,ia:17},TUN:{n:'تونس',f:18,ia:18}};
+const GROUPS=[
+{g:'السعودية',tz:'Asia/Riyadh',m:'UQ',c:'الرياض 24.7136 46.6753|مكة المكرمة 21.3891 39.8579|المدينة المنورة 24.5247 39.5692|جدة 21.4858 39.1925|الدمام 26.4207 50.0888|الهفوف 25.3647 49.5870|الطائف 21.2703 40.4158|أبها 18.2164 42.5053|تبوك 28.3838 36.5550|بريدة 26.3260 43.9750|حائل 27.5114 41.7208|جازان 16.8892 42.5611|نجران 17.4917 44.1322|الباحة 20.0129 41.4677|سكاكا 29.9697 40.2064|عرعر 30.9753 41.0381|ينبع 24.0895 38.0618'},
+{g:'فلسطين – الداخل (48)',tz:'Asia/Jerusalem',m:'EGY',c:'شفاعمرو 32.8064 35.1700|الناصرة 32.6996 35.3035|حيفا 32.7940 34.9896|عكا 32.9234 35.0827|طبريا 32.7959 35.5310|سخنين 32.8644 35.2964|عرابة 32.8512 35.3370|كفر كنا 32.7480 35.3400|طمرة 32.8531 35.1998|المغار 32.8922 35.4033|دير الأسد 32.9347 35.2656|مجد الكروم 32.9190 35.2530|كفر ياسيف 32.9534 35.1658|الرامة 32.9381 35.3706|نحف 32.9333 35.3167|بيت جن 32.9611 35.3689|الجش 33.0197 35.4478|ترشيحا 33.0167 35.2667|كفر مندا 32.8100 35.2600|عيلبون 32.8250 35.3300|يافة الناصرة 32.6894 35.2744|الرينة 32.7167 35.3167|المشهد 32.7333 35.3400|دبورية 32.6900 35.3700|جسر الزرقاء 32.5370 34.9100|أم الفحم 32.5192 35.1534|باقة الغربية 32.4217 35.0397|الطيبة 32.2663 34.9946|الطيرة 32.2342 34.9519|قلنسوة 32.2851 34.9810|جلجولية 32.1522 34.9519|كفر قاسم 32.1146 34.9763|اللد 31.9514 34.8883|الرملة 31.9293 34.8722|يافا 32.0546 34.7519|رهط 31.3925 34.7545|بئر السبع 31.2530 34.7915'},
+{g:'فلسطين – الضفة الغربية',tz:'Asia/Hebron',m:'EGY',c:'القدس 31.7683 35.2137 @Asia/Jerusalem|رام الله 31.9038 35.2034|البيرة 31.9093 35.2158|بيرزيت 31.9780 35.1960|نابلس 32.2211 35.2544|جنين 32.4610 35.3000|طولكرم 32.3104 35.0286|قلقيلية 32.1897 34.9706|سلفيت 32.0830 35.1800|طوباس 32.3200 35.3700|أريحا 31.8667 35.4500|بيت لحم 31.7054 35.2024|بيت جالا 31.7167 35.1833|بيت ساحور 31.7050 35.2250|الخليل 31.5326 35.0998|حلحول 31.5850 35.0980|دورا 31.5050 35.0300|يطا 31.4500 35.1000'},
+{g:'فلسطين – قطاع غزة',tz:'Asia/Gaza',m:'EGY',c:'غزة 31.5017 34.4668|جباليا 31.5272 34.4833|بيت لاهيا 31.5500 34.5000|بيت حانون 31.5350 34.5380|دير البلح 31.4180 34.3510|خان يونس 31.3462 34.3060|رفح 31.2968 34.2435'},
+{g:'الأردن',tz:'Asia/Amman',m:'JOR',c:'عمّان 31.9454 35.9284|الزرقاء 32.0727 36.0880|إربد 32.5556 35.8469|العقبة 29.5321 35.0063|السلط 32.0392 35.7272|الكرك 31.1853 35.7048|معان 30.1962 35.7340|مادبا 31.7160 35.7939|جرش 32.2811 35.8996|عجلون 32.3326 35.7517|المفرق 32.3406 36.2080'},
+{g:'لبنان',tz:'Asia/Beirut',m:'EGY',c:'بيروت 33.8938 35.5018|طرابلس 34.4367 35.8497|صيدا 33.5630 35.3688|صور 33.2705 35.2038|زحلة 33.8463 35.9020|بعلبك 34.0047 36.2110|النبطية 33.3772 35.4836|جونية 33.9808 35.6178'},
+{g:'سوريا',tz:'Asia/Damascus',m:'EGY',c:'دمشق 33.5138 36.2765|حلب 36.2021 37.1343|حمص 34.7324 36.7137|اللاذقية 35.5317 35.7900|حماة 35.1318 36.7578|دير الزور 35.3359 40.1408|الرقة 35.9528 39.0079|طرطوس 34.8890 35.8866|درعا 32.6189 36.1021|القامشلي 37.0520 41.2309|إدلب 35.9306 36.6339|السويداء 32.7089 36.5695'},
+{g:'العراق',tz:'Asia/Baghdad',m:'MWL',c:'بغداد 33.3152 44.3661|البصرة 30.5085 47.7835|الموصل 36.3350 43.1189|أربيل 36.1911 44.0092|النجف 32.0000 44.3333|كربلاء 32.6160 44.0249|السليمانية 35.5558 45.4351|الرمادي 33.4258 43.3023|كركوك 35.4681 44.3922|الناصرية 31.0439 46.2576'},
+{g:'الكويت',tz:'Asia/Kuwait',m:'KWT',c:'مدينة الكويت 29.3759 47.9774|الجهراء 29.3375 47.6581|حولي 29.3328 48.0286|الأحمدي 29.0769 48.0838|الفروانية 29.2775 47.9585'},
+{g:'قطر',tz:'Asia/Qatar',m:'QAT',c:'الدوحة 25.2854 51.5310|الريان 25.2919 51.4244|الوكرة 25.1715 51.6034|الخور 25.6839 51.5058'},
+{g:'البحرين',tz:'Asia/Bahrain',m:'UQ',c:'المنامة 26.2285 50.5860|المحرق 26.2572 50.6119|الرفاع 26.1300 50.5550|مدينة عيسى 26.1736 50.5478'},
+{g:'الإمارات',tz:'Asia/Dubai',m:'UAE',c:'أبوظبي 24.4539 54.3773|دبي 25.2048 55.2708|الشارقة 25.3463 55.4209|عجمان 25.4052 55.5136|العين 24.2075 55.7447|رأس الخيمة 25.7895 55.9432|الفجيرة 25.1288 56.3265'},
+{g:'عُمان',tz:'Asia/Muscat',m:'MWL',c:'مسقط 23.5880 58.3829|صلالة 17.0151 54.0924|صحار 24.3417 56.7292|نزوى 22.9333 57.5333|صور 22.5667 59.5289|البريمي 24.2500 55.7833'},
+{g:'اليمن',tz:'Asia/Aden',m:'UQ',c:'صنعاء 15.3694 44.1910|عدن 12.7855 45.0187|تعز 13.5795 44.0209|الحديدة 14.7979 42.9540|المكلا 14.5424 49.1242|إب 13.9667 44.1833|مأرب 15.4542 45.3227|سيئون 15.9433 48.7872'},
+{g:'مصر',tz:'Africa/Cairo',m:'EGY',c:'القاهرة 30.0444 31.2357|الإسكندرية 31.2001 29.9187|الجيزة 30.0131 31.2089|بورسعيد 31.2653 32.3019|السويس 29.9668 32.5498|المنصورة 31.0409 31.3785|طنطا 30.7865 31.0004|أسيوط 27.1809 31.1837|الأقصر 25.6872 32.6396|أسوان 24.0889 32.8998|الإسماعيلية 30.5965 32.2715|الفيوم 29.3084 30.8428|دمياط 31.4165 31.8133|شرم الشيخ 27.9158 34.3300|الغردقة 27.2579 33.8116'},
+{g:'السودان',tz:'Africa/Khartoum',m:'EGY',c:'الخرطوم 15.5007 32.5599|أم درمان 15.6445 32.4777|بورتسودان 19.6158 37.2164|كسلا 15.4500 36.4000|الأبيض 13.1833 30.2167|نيالا 12.0500 24.8833|الفاشر 13.6289 25.3494'},
+{g:'ليبيا',tz:'Africa/Tripoli',m:'EGY',c:'طرابلس 32.8872 13.1913|بنغازي 32.1167 20.0667|مصراتة 32.3754 15.0925|سبها 27.0377 14.4283|طبرق 32.0836 23.9764|البيضاء 32.7627 21.7551'},
+{g:'تونس',tz:'Africa/Tunis',m:'TUN',c:'تونس 36.8065 10.1815|صفاقس 34.7406 10.7603|سوسة 35.8256 10.6084|القيروان 35.6781 10.0963|بنزرت 37.2744 9.8739|قابس 33.8815 10.0982'},
+{g:'الجزائر',tz:'Africa/Algiers',m:'ALG',c:'الجزائر العاصمة 36.7538 3.0588|وهران 35.6911 -0.6417|قسنطينة 36.3650 6.6147|عنابة 36.9000 7.7667|سطيف 36.1898 5.4108|ورقلة 31.9539 5.3250|بشار 31.6167 -2.2167|تمنراست 22.7850 5.5228'},
+{g:'المغرب',tz:'Africa/Casablanca',m:'MOR',c:'الدار البيضاء 33.5731 -7.5898|الرباط 34.0209 -6.8416|فاس 34.0181 -5.0078|مراكش 31.6295 -7.9811|طنجة 35.7595 -5.8340|أكادير 30.4278 -9.5981|وجدة 34.6814 -1.9086|العيون 27.1253 -13.1625|تطوان 35.5785 -5.3684'},
+{g:'موريتانيا',tz:'Africa/Nouakchott',m:'MWL',c:'نواكشوط 18.0735 -15.9582|نواذيبو 20.9310 -17.0347|كيفة 16.6200 -11.4000|روصو 16.5130 -15.8050'},
+{g:'الصومال',tz:'Africa/Mogadishu',m:'MWL',c:'مقديشو 2.0469 45.3182|هرجيسا 9.5600 44.0650|بوصاصو 11.2842 49.1816|كيسمايو -0.3582 42.5454'},
+{g:'جيبوتي',tz:'Africa/Djibouti',m:'MWL',c:'جيبوتي 11.5721 43.1456|علي صبيح 11.1550 42.7125'},
+{g:'جزر القمر',tz:'Indian/Comoro',m:'MWL',c:'موروني -11.7022 43.2551'}
+];
+const ALL=[];
+GROUPS.forEach(G=>G.c.split('|').forEach(s=>{const a=s.trim().split(' ');let tz=G.tz;if(a[a.length-1][0]==='@')tz=a.pop().slice(1);const lng=+a.pop(),lat=+a.pop();ALL.push({key:G.g+'|'+a.join(' '),name:a.join(' '),g:G.g,lat,lng,tz,m:G.m})}));
 const PNAMES=['الفجر','الظهر','العصر','المغرب','العشاء'];
-let PR={city:'الرياض',on:true,adj:0};try{Object.assign(PR,JSON.parse(localStorage.getItem('ems_pray')||'{}'))}catch(e){}
-if(!CITIES[PR.city])PR.city='الرياض';
+let PR={key:'السعودية|الرياض',on:true,adj:0};try{Object.assign(PR,JSON.parse(localStorage.getItem('ems_pray')||'{}'))}catch(e){}
+if(!ALL.some(c=>c.key===PR.key)){const f=ALL.find(c=>c.name===PR.city);PR.key=f?f.key:'السعودية|الرياض'}
+const CUR=()=>ALL.find(c=>c.key===PR.key)||ALL[0];
 const savePR=()=>{try{localStorage.setItem('ems_pray',JSON.stringify(PR))}catch(e){}};
 const _r=Math.PI/180,dsin=d=>Math.sin(d*_r),dcos=d=>Math.cos(d*_r),dtan=d=>Math.tan(d*_r),arcsin=x=>Math.asin(x)/_r,arccos=x=>Math.acos(x)/_r,arccot=x=>Math.atan(1/x)/_r,arctan2=(y,x)=>Math.atan2(y,x)/_r;
 const fixA=a=>a-360*Math.floor(a/360),fixH=a=>a-24*Math.floor(a/24);
 function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function sunPos(jd){const D=jd-2451544.5,g=fixA(357.529+.98560028*D),q=fixA(280.459+.98564736*D),L=fixA(q+1.915*dsin(g)+.02*dsin(2*g)),e=23.439-3.6e-7*D,RA=arctan2(dcos(e)*dsin(L),dcos(L))/15;return{decl:arcsin(dsin(e)*dsin(L)),eqt:q/15-fixH(RA)}}
-function isRamadan(){try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:'Asia/Riyadh'}).format(new Date())==='9'}catch(e){return false}}
-/* طريقة أم القرى: الفجر 18.5° والعشاء بعد المغرب 90 دقيقة (120 في رمضان) */
-function prayerHours(y,m,d,lat,lng,ram){
+function zoneNow(tz){const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{p,off:(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-Math.floor(Date.now()/1000)*1000)/3600e3}}
+function isRamadan(tz){try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:tz}).format(new Date())==='9'}catch(e){return false}}
+function prayerHours(y,m,d,lat,lng,tz,M,ram){
   const jd=julian(y,m,d)-lng/360,midDay=t=>fixH(12-sunPos(jd+t).eqt);
   const at=(ang,t,ccw)=>{const dec=sunPos(jd+t).decl,x=(-dsin(ang)-dsin(dec)*dsin(lat))/(dcos(dec)*dcos(lat)),h=arccos(Math.max(-1,Math.min(1,x)))/15;return midDay(t)+(ccw?-h:h)};
   const dec=sunPos(jd+13/24).decl,sunset=at(.833,18/24);
-  return [at(18.5,5/24,true),midDay(12/24),at(-arccot(1+dtan(Math.abs(lat-dec))),13/24),sunset,sunset+(ram?120:90)/60].map(h=>h+3-lng/15);
+  const isha=M.ia!=null?at(M.ia,18/24):sunset+((ram&&M.imr)?M.imr:M.im)/60;
+  return [at(M.f,5/24,true),midDay(12/24),at(-arccot(1+dtan(Math.abs(lat-dec))),13/24),sunset,isha].map(h=>h+tz-lng/15);
 }
-function pMins(p){const c=CITIES[PR.city];return prayerHours(+p.year,+p.month,+p.day,c[0],c[1],isRamadan()).map(h=>Math.round(h*60)+(+PR.adj||0))}
+function pCalc(){
+  const c=CUR(),z=zoneNow(c.tz),p=z.p;
+  const mins=prayerHours(+p.year,+p.month,+p.day,c.lat,c.lng,z.off,MTH[c.m],isRamadan(c.tz)).map(h=>Math.round(h*60)+(+PR.adj||0));
+  return{c,p,mins,base:Date.UTC(+p.year,+p.month-1,+p.day)-z.off*3600e3};
+}
 const f24=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 let prAudio=null,prKey='',prHtml='';
@@ -583,18 +623,22 @@ function playPrayer(){
   try{const a=new Audio('prayer.mp3');prAudio=a;a.onerror=fb;a.onended=()=>{$('prStop').hidden=true;prAudio=null};const pr=a.play();$('prStop').hidden=false;if(pr&&pr.catch)pr.catch(fb)}catch(e){fb()}
 }
 function tickPrayer(){
-  const p=riyadhNow(),mins=pMins(p),base=Date.UTC(+p.year,+p.month-1,+p.day)-3*3600e3,now=Date.now();
+  const{c,p,mins,base}=pCalc(),now=Date.now();
   const due=mins.map(m=>base+m*60000);let ni=due.findIndex(x=>x>now);
   const next=ni<0?due[0]+864e5:due[ni];if(ni<0)ni=0;
   const html=PNAMES.map((n,i)=>`<div class="pr${i===ni?' now':''}"><span>${n}</span><b>${f24(mins[i])}</b></div>`).join('');
-  if(html!==prHtml){prHtml=html;$('prList').innerHTML=html}
+  if(html!==prHtml){prHtml=html;$('prList').innerHTML=html;$('prM').textContent=c.g+' · '+MTH[c.m].n}
   $('prNext').innerHTML=`القادمة: <b>${PNAMES[ni]}</b><br>بعد <b>${hms(next-now)}</b>`;
-  due.forEach((x,i)=>{const k=p.year+p.month+p.day+i;if(now>=x&&now-x<60000&&k!==prKey){prKey=k;toast('🕌 حان وقت صلاة '+PNAMES[i]);if(PR.on&&soundOn)playPrayer()}});
+  due.forEach((x,i)=>{const k=c.key+p.year+p.month+p.day+i;if(now>=x&&now-x<60000&&k!==prKey){prKey=k;toast('🕌 حان وقت صلاة '+PNAMES[i]);if(PR.on&&soundOn)playPrayer()}});
 }
+function fillCities(g){$('prCity').innerHTML=ALL.filter(c=>c.g===g).map(c=>`<option value="${esc(c.key)}" ${c.key===PR.key?'selected':''}>${esc(c.name)}</option>`).join('')}
 function initPrayer(){
-  $('prCity').innerHTML=Object.keys(CITIES).map(c=>`<option ${c===PR.city?'selected':''}>${c}</option>`).join('');
+  const cur=CUR().g;
+  $('prCountry').innerHTML=GROUPS.map(G=>`<option ${G.g===cur?'selected':''}>${esc(G.g)}</option>`).join('');
+  fillCities(cur);
   $('prOn').checked=PR.on;$('prAdj').value=PR.adj;
-  $('prCity').addEventListener('change',e=>{PR.city=e.target.value;savePR();prHtml='';tickPrayer()});
+  $('prCountry').addEventListener('change',e=>{PR.key=ALL.find(c=>c.g===e.target.value).key;fillCities(e.target.value);savePR();prHtml='';tickPrayer()});
+  $('prCity').addEventListener('change',e=>{PR.key=e.target.value;savePR();prHtml='';tickPrayer()});
   $('prOn').addEventListener('change',e=>{PR.on=e.target.checked;savePR()});
   $('prAdj').addEventListener('change',e=>{PR.adj=Math.max(-15,Math.min(15,parseInt(e.target.value,10)||0));e.target.value=PR.adj;savePR();prHtml='';tickPrayer()});
   $('prTest').addEventListener('click',playPrayer);$('prStop').addEventListener('click',stopPrayer);
