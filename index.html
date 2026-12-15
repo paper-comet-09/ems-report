@@ -155,6 +155,7 @@ button[data-act=distribute]:hover{animation:wiggle .5s ease}
 .prm{color:var(--muted);font-size:.7rem;margin:2px 0 6px}
 .pro{display:block;margin:4px 0;color:var(--muted);font-size:.78rem}
 .pro input[type=number]{width:52px;padding:2px 4px;margin:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.prnote{margin-top:8px;font-size:.68rem;line-height:1.6;color:var(--muted);opacity:.85}
 .prb{display:flex;gap:6px;justify-content:center;margin-top:6px}.prb button{min-height:30px;padding:3px 8px;font-size:.78rem}
 @media(max-width:1250px){.prayer{position:static;transform:none;width:auto;max-width:900px;margin:0 auto 14px;max-height:none}.prl{flex-direction:row;flex-wrap:wrap;justify-content:center}.pr{gap:8px}}
 @media(max-width:560px){.qrow{flex-wrap:wrap}.qrow select{width:100%}.panel{padding:14px}.controls button{flex:1 1 45%}.sectors{grid-template-columns:repeat(2,1fr)}header h1{font-size:1.2rem}}
@@ -170,7 +171,7 @@ button[data-act=distribute]:hover{animation:wiggle .5s ease}
 <div class="prm" id="prM"></div>
 <label class="pro"><input type="checkbox" id="prOn"> صوت عند الأذان</label>
 <label class="pro">تعديل <input type="number" id="prAdj" min="-15" max="15" value="0"> دقيقة</label>
-<div class="prb"><button id="prTest">▶ تجربة</button><button id="prStop" hidden>⏹ إيقاف</button></div></aside>
+<div class="prb"><button id="prTest">▶ تجربة</button><button id="prStop" hidden>⏹ إيقاف</button></div><div class="prnote">ℹ️ المواقيت تقريبية وقد لا تكون صحيحة بدرجة عالية، وهي تذكير بأن الصلاة قد اقتربت. راجع جدول مسجدكم للوقت الدقيق.</div></aside>
 <div class="tabs" id="tabs"></div>
 <div id="app"></div>
 
@@ -204,7 +205,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)
   ['LS','SB'].forEach(z=>{if(d.S&&d.S[z])Object.assign(S[z],d.S[z],{hist:[]})});
   if(d.active&&S[d.active])active=d.active}catch(e){}}
 
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',Math.max(3200,m.length*70))}
 
 /* ---------- نافذة إدخال عامة ---------- */
 function ask(title,fields,ok,cb,no){
@@ -288,7 +289,7 @@ function parseReport(z,text){
   secs.forEach(x=>{
     if(x.n==='تسجيل خروج'){x.c.forEach(c=>{if(!outs.some(o=>o.toLowerCase()===c.toLowerCase()))outs.push(c)});return}
     const r=HDR[x.n];
-    if(r){x.c.forEach(c=>{if(r==='ميناء')ports.push(c);else if(!roles.some(q=>q.role===r&&q.code.toLowerCase()===c.toLowerCase()))roles.push({role:r,code:c,did:(x.ids||{})[c]})});return}
+    if(r){x.c.forEach(c=>{if(r==='ميناء')ports.push(c);else if(!roles.some(q=>q.role===r&&q.code.toLowerCase()===c.toLowerCase()))roles.push({role:r,code:c,did:(x.ids||{})[c]||(MENT.includes(r)?(s.ids||{})[c.toLowerCase()]:undefined)})});return}
     if(s.sectors.some(q=>q.name===x.n))lists[x.n]=x.c;
   });
   const pin={};
@@ -296,7 +297,7 @@ function parseReport(z,text){
   const free=s.sectors.map(q=>(lists[q.name]||[]).filter(c=>!pin[c.toLowerCase()]&&fresh1(c)));
   const units=[];
   for(let r=0,top=Math.max(0,...free.map(a=>a.length));r<top;r++)free.forEach(a=>{if(a[r])units.push({code:a[r],pin:null,w:false})});
-  s.roles=roles;s.units=units;s.out=outs.map(c=>({code:c,u:{code:c,pin:null},r:null,t:''}));
+  roles.forEach(r=>{if(r.did&&r.code[0]!=='@'){s.ids=s.ids||{};s.ids[r.code.toLowerCase()]=r.did}});s.roles=roles;s.units=units;s.out=outs.map(c=>({code:c,u:{code:c,pin:null},r:null,t:''}));
   ports.forEach(c=>{
     const p=pin[c.toLowerCase()]||portTarget(z);
     if(!s.units.some(u=>u.code.toLowerCase()===c.toLowerCase())||!pin[c.toLowerCase()])s.units.push({code:c,pin:p,w:false});
@@ -304,14 +305,14 @@ function parseReport(z,text){
     s.roles.push({role:'ميناء',code:c,to:p});
   });
   const mm=(h||'').match(/رقم\s*\(\s*(\d+)\s*\)/);
-  if(mm)s.report=(+mm[1])+1;
+  if(mm)s.report=+mm[1];
   const tm=(h||'').match(/الساع[هة]\s*\(\s*(\d{1,2}):(\d{2})\s*([صم])?\s*\)/);
   if(tm){let hh=+tm[1];if(tm[3]==='ص')hh=hh%12;else if(tm[3]==='م')hh=hh%12+12;if(hh<=23&&+tm[2]<=59){s.last=String(hh).padStart(2,'0')+':'+tm[2];s.rungFor=0}}
   render();return true;
 }
 function importUnits(z){
   ask('لصق التقرير السابق',[{label:'الصق التقرير السابق (أو قائمة وحدات، كل وحدة في سطر):',type:'textarea',ph:'E-101\nE-205\nE-312'}],'إضافة',v=>{
-    if(/تقرير/.test(v[0])||/^.+\s*:\s*$/m.test(v[0])){const r=parseReport(z,v[0]);if(r===false)return false;if(r===true){toast('✅ تم تحميل التقرير السابق'+(S[z].last?' · وقت آخر تقرير '+S[z].last:''));return}}
+    if(/تقرير/.test(v[0])||/^.+\s*:\s*$/m.test(v[0])){const r=parseReport(z,v[0]);if(r===false)return false;if(r===true){toast('✅ تم تحميل التقرير السابق'+(S[z].last?' · وقت آخر تقرير '+S[z].last:'')+(S[z].roles.some(r=>r.role==='مشرف'&&!r.did)?' · ⚠️ مشرفون بلا آيدي لن يظهروا في التقرير: '+S[z].roles.filter(r=>r.role==='مشرف'&&!r.did).map(r=>r.code).join(' ، '):''));return}}
     const seen=[],dups=[];
     v[0].split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>fmt(z,l)).forEach(c=>{
       if(exists(z,c)||seen.some(u=>u.toLowerCase()===c.toLowerCase()))dups.push(c);else seen.push(c)});
@@ -440,7 +441,7 @@ function render(){
   <div class="roles-list">${s.roles.map((r,i)=>`<div class="chip"><b>${esc(RL(r.role))}:</b> ${esc(r.code)}${r.did?' <i>🔔</i>':''}${r.to?` <i>← ${esc(r.to)}</i>`:''}<button class="x" data-act="signout" data-c="${esc(r.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmrole" data-i="${i}" title="حذف">✕</button></div>`).join('')}</div>
   ${wait.length?`<div class="pool"><b>⏳ بانتظار التوزيع (${wait.length}) — اضغط 🎲 توزيع</b>${wait.map(u=>`<div class="chip">${esc(u.code)}<button class="x" data-act="signout" data-c="${esc(u.code)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(u.code)}" title="حذف">✕</button></div>`).join('')}</div>`:''}
   <div class="sectors">${s.sectors.map((x,i)=>{const a=d[x.name]||[];
-    return `<div class="sec ${a.length>=x.max?'full':a.length?'part':''}" data-sec="${esc(x.name)}"><div class="sh"><span>${i+1}. ${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
+    return `<div class="sec ${a.length>=x.max?'full':a.length?'part':''}" data-sec="${esc(x.name)}"><div class="sh"><span>${esc(x.name)}</span><span class="cap ${a.length>x.max?'over':''}">${a.length}/${x.max}</span></div>
     ${a.map(c=>{const u=s.units.find(q=>q.code===c);shown.add(z+'|'+c);return `<div class="unit ${was.has(z+'|'+c)?'':'new'}" draggable="true" data-code="${esc(c)}"><span>${esc(c)}${u&&u.pin?'<span class="pin">📌</span>':''}</span><span><button class="x" data-act="move" data-c="${esc(c)}" title="نقل إلى منطقة">↔</button><button class="x" data-act="signout" data-c="${esc(c)}" title="تسجيل خروج">🚪</button><button class="x" data-act="rmunit" data-c="${esc(c)}" title="حذف">✕</button></span></div>`}).join('')}</div>`}).join('')}</div>
   ${s.out.length?`<div class="outl">🚪 سجل الخروج: ${s.out.map((e,i)=>`<div class="chip">${esc(e.code)} <i>${e.t}</i><button class="x" data-act="back" data-i="${i}" title="عودة">↩</button><button class="x" data-act="rmout" data-i="${i}" title="حذف نهائي">✕</button></div>`).join('')}</div>`:''}<div class="notice">• الأولوية بالترتيب: <strong>${cfg.order}</strong>.<br>
   • التوزيع على جولات: وحدة واحدة لكل منطقة حسب الأولوية، ثم الجولة الثانية، وهكذا حتى اكتمال السعة.<br>
@@ -455,7 +456,7 @@ const tm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2
 
 function copyReport(){
   const z=active,s=S[z],d=compute(z);
-  let o=buildReport(z);
+  let o=buildReport(z);S[z].report++;save();
   
   
   
@@ -540,6 +541,7 @@ function lastTs(hhmm){
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function markReport(z){const p=riyadhNow();S[z].last=p.hour+':'+p.minute;S[z].rungFor=0;try{document.title=ORIG_TITLE}catch(e){}save();if(z===active)render()}
 function ringBell(z){toast('🔔 حان وقت التقرير القادم — '+RN[z]);if(soundOn)playBell();try{document.title='🔔 حان وقت التقرير!'}catch(e){}}
+const armedFor={};
 function tickTimer(){
   ['LS','SB'].forEach(z=>{
     const s=S[z],lt=lastTs(s.last),box=z===active?$('nextBox'):null,card=z===active?$('rtimer'):null;
@@ -549,10 +551,8 @@ function tickTimer(){
       if(left>0){box.innerHTML=`⏭️ التقرير القادم الساعة <b>${hm24(due)}</b> — بعد <b>${mmss(left)}</b>`;box.classList.remove('due');card.classList.remove('due')}
       else{box.innerHTML=`🔔 حان وقت التقرير القادم! <small>(كان الموعد ${hm24(due)})</small>`;box.classList.add('due');card.classList.add('due')}
     }
-    if(left<=0&&s.rungFor!==due){
-      s.rungFor=due;save();
-      if(left>-300000)ringBell(z);
-    }
+    if(left>0)armedFor[z]=due;
+    else if(armedFor[z]===due&&s.rungFor!==due){s.rungFor=due;armedFor[z]=null;save();ringBell(z)}
   });
 }
 document.addEventListener('change',e=>{
