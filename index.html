@@ -552,7 +552,7 @@ function tickTimer(){
       else{box.innerHTML=`🔔 حان وقت التقرير القادم! <small>(كان الموعد ${hm24(due)})</small>`;box.classList.add('due');card.classList.add('due')}
     }
     if(left>0)armedFor[z]=due;
-    else if(armedFor[z]===due&&s.rungFor!==due){s.rungFor=due;armedFor[z]=null;save();ringBell(z)}
+    else if(armedFor[z]===due&&s.rungFor!==due){s.rungFor=due;armedFor[z]=null;s.last=hm24(due);if(z===active){const li=$('lastT');if(li)li.value=s.last}save();ringBell(z)}
   });
 }
 document.addEventListener('change',e=>{
